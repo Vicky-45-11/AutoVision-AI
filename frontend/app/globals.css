@@ -358,3 +358,15 @@ body { background: none !important; }  /* let the fixed backdrop show (body pain
 .av-bd-car { opacity: .10; }
 .av-bd-vignette { background: radial-gradient(ellipse 115% 85% at 50% 35%, transparent 45%, rgb(0 0 0 / .75)) !important; }
 @media (prefers-reduced-motion: reduce) { .av-bd-photo, .av-bd-light { animation: none; } }
+
+/* photo brighter and clearer (user wants the uploaded picture clearly visible) */
+.av-bd-photo { opacity: .9; }
+@media (max-width: 900px) { .av-bd-photo { opacity: .8; } }
+.av-bd-asphalt { background:
+    radial-gradient(1100px 620px at 80% -12%, rgb(201 169 110 / .12), transparent 62%),
+    linear-gradient(180deg, rgb(8 9 10 / .30) 0%, rgb(8 9 10 / .45) 50%, rgb(8 9 10 / .65) 100%) !important; }
+.av-bd-asphalt::after { opacity: .1; }
+.av-bd-grid { opacity: .3; }
+.av-bd-vignette { background: radial-gradient(ellipse 120% 90% at 50% 35%, transparent 55%, rgb(0 0 0 / .6)) !important; }
+/* keep copy legible over the photo */
+main h1, main h2, main p, main .label { text-shadow: 0 1px 2px rgb(0 0 0 / .7), 0 0 18px rgb(0 0 0 / .65); }
