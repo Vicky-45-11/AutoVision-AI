@@ -417,16 +417,16 @@ main .av-platinum, main .av-gold-text, main .av-metal { text-shadow: none; filte
 /* ---------- Page transitions: camera dolly + headlight sweep ---------- */
 .av-page { animation: av-dolly .55s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes av-dolly { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-.av-sweep {
+.av-nav-sweep {
   position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden;
 }
-.av-sweep::before {
+.av-nav-sweep::before {
   content: ""; position: absolute; top: -20%; bottom: -20%; width: 38%; left: -45%;
   background: linear-gradient(100deg, transparent, rgb(255 236 200 / .10) 40%, rgb(255 246 225 / .22) 50%, rgb(255 236 200 / .10) 60%, transparent);
   transform: skewX(-14deg); animation: av-headlight .75s cubic-bezier(.4, 0, .2, 1) forwards;
 }
 @keyframes av-headlight { to { left: 115%; } }
-@media (prefers-reduced-motion: reduce) { .av-page { animation: none; } .av-sweep { display: none; } }
+@media (prefers-reduced-motion: reduce) { .av-page { animation: none; } .av-nav-sweep { display: none; } }
 
 /* ---------- Rolling (odometer) numbers ---------- */
 .av-roll { display: inline-flex; overflow: hidden; height: 1.15em; line-height: 1.15em; vertical-align: bottom; }

@@ -2,7 +2,7 @@
 export default function Template({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <div className="av-sweep" aria-hidden />
+      <div className="av-nav-sweep" aria-hidden />
       <div className="av-page">{children}</div>
     </>
   );
