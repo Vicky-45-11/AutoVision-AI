@@ -17,7 +17,9 @@ import type { CompareResponse, Prediction, SimilarResult, StreamEvent } from "@/
 import { handOff, takeHandOff } from "@/lib/handoff";
 import { WebcamDialog } from "./WebcamDialog";
 import { SimilarImages } from "./SimilarImages";
-import { ModelSelect } from "./ModelSelect";
+import { ModelCards } from "./ModelCards";
+import { IdleBay } from "./IdleBay";
+import { ConfidenceRing } from "./ConfidenceRing";
 import { StageList, initialStages, type StageKey, type StageState } from "./StageList";
 import { GradCamViewer, type CamView } from "./GradCamViewer";
 import { ComponentInfo } from "./ComponentInfo";
@@ -104,6 +106,19 @@ export function Studio() {
     return () => window.removeEventListener("paste", onPaste);
   }, [loadFile]);
 
+  // Ctrl/Cmd + Enter runs the analysis.
+  const analyseRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        analyseRef.current();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   // An image handed over from another page (e.g. the command palette or Robustness Lab).
   useEffect(() => {
     const h = takeHandOff();
@@ -139,6 +154,12 @@ export function Studio() {
     setArea(null);
     resetResult();
   };
+
+  useEffect(() => {
+    analyseRef.current = () => {
+      if (src && !busy && modelId) void analyse();
+    };
+  });
 
   const set = (k: StageKey, s: StageState) => setStages((p) => ({ ...p, [k]: s }));
 
@@ -264,16 +285,33 @@ export function Studio() {
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="label">Workspace</p>
-          <h1 className="display text-3xl font-medium text-paper">Vision Studio</h1>
+          <p className="label">Workspace · AV-01</p>
+          <h1 className="display text-4xl font-medium text-paper sm:text-5xl">
+            Vision <span className="bg-gradient-to-r from-signal to-[#8ff0f8] bg-clip-text text-transparent">Studio</span>
+          </h1>
+          <p className="mt-2 max-w-xl text-sm text-steel-400">Identify a car part from one photo, see where the network looked, and cross-check it against every trained model.</p>
         </div>
+        {models.data && !models.error && (
+          <dl className="flex divide-x divide-ink-700 border border-ink-700 bg-ink-900/60 font-mono text-[11px] uppercase tracking-[0.12em]">
+            {[
+              ["Models", String(models.data.filter((m) => m.available).length)],
+              ["Classes", String(defaultModel?.num_classes ?? 50)],
+              ["Best test acc.", pct(Math.max(...models.data.map((m) => m.metrics?.test_accuracy ?? 0)))],
+            ].map(([k, v]) => (
+              <div key={k} className="px-4 py-2">
+                <dt className="text-steel-500">{k}</dt>
+                <dd className="mt-0.5 text-sm text-paper">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         {models.error && <p className="text-sm text-bad">Inference API unreachable: start the backend and reload.</p>}
         {noModels && <p className="text-sm text-amber">No trained models are installed on the API.</p>}
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         {/* LEFT: input */}
-        <div className="min-w-0 space-y-6">
+        <div className="av-pane min-w-0 space-y-6 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
           <Panel
             label="Input image"
             right={
@@ -362,26 +400,27 @@ export function Studio() {
 
           <Panel label="Analysis settings">
             <div className="grid gap-4 p-4 sm:grid-cols-2">
-              <div className="space-y-1.5 sm:col-span-2">
-                <label htmlFor="model" className="label">
-                  Model
-                </label>
-                {models.data && <ModelSelect id="model" models={models.data} value={modelId} onChange={setModelId} />}
+              <div className="space-y-2 sm:col-span-2">
+                <p className="label">Model</p>
+                {models.data && <ModelCards models={models.data} value={modelId} onChange={setModelId} />}
               </div>
-              <Toggle label="Grad-CAM explanation" checked={explain} onChange={setExplain} />
-              <Toggle label="Save to history" checked={save} onChange={(v) => (setSave(v), !v && setSaveImages(false))} />
-              <Toggle label="Keep image thumbnails" hint="Off by default. Only metadata is stored otherwise." checked={saveImages} onChange={setSaveImages} disabled={!save} />
+              <div className="grid gap-2 sm:col-span-2 sm:grid-cols-3">
+                <Toggle label="Grad-CAM explanation" hint="Heat map of where it looked" checked={explain} onChange={setExplain} />
+                <Toggle label="Save to history" hint="Metadata only" checked={save} onChange={(v) => (setSave(v), !v && setSaveImages(false))} />
+                <Toggle label="Keep image thumbnails" hint="Off by default" checked={saveImages} onChange={setSaveImages} disabled={!save} />
+              </div>
             </div>
             <div className="border-t border-ink-700 p-4">
-              <Button variant="signal" size="lg" className="w-full" disabled={!src || busy || !modelId} onClick={analyse}>
-                {busy ? <Loader2 className="animate-spin" /> : <ScanLine />} {busy ? "Analysing…" : "Analyse component"}
-              </Button>
+              <button type="button" className="av-cta flex h-14 w-full items-center justify-center gap-2.5 text-base font-medium tracking-wide transition-shadow" disabled={!src || busy || !modelId} onClick={analyse}>
+                {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ScanLine className="h-5 w-5" />} {busy ? "Analysing…" : "Analyse component"}
+                {!busy && src && <kbd className="ml-2 border border-black/20 px-1.5 py-0.5 font-mono text-[10px]">Ctrl/⌘ ↵</kbd>}
+              </button>
             </div>
           </Panel>
         </div>
 
         {/* RIGHT: results */}
-        <div className="min-w-0 space-y-6">
+        <div className={cn("min-w-0 space-y-6", !result && "xl:sticky xl:top-20 xl:self-start")}>
           <Panel label="Processing">
             <div className="p-4">
               <StageList stages={stages} />
@@ -411,10 +450,7 @@ export function Studio() {
                       <p className="label">{component?.system_label ?? "Predicted component"}</p>
                       <p className="display mt-1 text-4xl font-medium text-paper">{result.predicted_label}</p>
                     </div>
-                    <div className="text-right">
-                      <p className="label">Confidence</p>
-                      <p className={cn("font-mono text-4xl tabular-nums", result.low_confidence ? "text-amber" : "text-signal")}>{pct(result.confidence)}</p>
-                    </div>
+                    <ConfidenceRing value={result.confidence} warn={result.low_confidence} />
                   </div>
                   <div>
                     <p className="label mb-2">Top {result.top_predictions.length} predictions</p>
@@ -496,9 +532,7 @@ export function Studio() {
               <Panel label="Component reference">{comps.data && <ComponentInfo c={component} all={comps.data.components} />}</Panel>
             </>
           )}
-          {!result && !busy && (
-            <div className="border border-dashed border-ink-700 p-10 text-center text-sm text-steel-500">Load an image and press Analyse. Results, the Grad-CAM map and component notes appear here.</div>
-          )}
+          {!result && <IdleBay model={models.data?.find((m) => m.id === modelId)} hasImage={!!src} />}
         </div>
       </div>
       <WebcamDialog open={webcam} onOpenChange={setWebcam} onCapture={loadFile} />
@@ -508,7 +542,7 @@ export function Studio() {
 
 function Toggle({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
-    <label className={cn("flex items-start justify-between gap-3", disabled && "opacity-40")}>
+    <label className={cn("flex items-start justify-between gap-3 border p-3 transition-colors", checked ? "border-signal/40 bg-signal/[0.04]" : "border-ink-700 bg-ink-950/40", disabled && "opacity-40")}>
       <span>
         <span className="block text-sm text-steel-200">{label}</span>
         {hint && <span className="block text-xs text-steel-500">{hint}</span>}

@@ -150,3 +150,29 @@ html.av-launched main > * { animation-delay: .12s; }
 .av-sweep { background: linear-gradient(to bottom, transparent, rgb(79 216 232 / .16) 85%, rgb(79 216 232 / .7)); animation: av-sweep 1.6s cubic-bezier(.45,0,.55,1) infinite; }
 .av-bracket { animation: av-lock 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .av-sweep, .av-bracket { animation: none; } .av-sweep { display: none; } }
+
+/* ---------- Studio v2 look ---------- */
+body {
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgb(79 216 232 / 0.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgb(255 138 61 / 0.035), transparent 60%);
+  background-attachment: fixed;
+}
+@keyframes av-spin { to { transform: rotate(360deg); } }
+.av-spin { animation: av-spin 4s linear infinite; }
+.av-spin-slow { animation: av-spin 40s linear infinite reverse; }
+.av-bay-glow { background: radial-gradient(420px 260px at 50% 32%, rgb(79 216 232 / 0.08), transparent 70%); }
+.av-card-on { box-shadow: 0 0 0 1px rgb(79 216 232 / 0.25), 0 8px 30px -12px rgb(79 216 232 / 0.45); }
+@keyframes av-ring-in { from { stroke-dashoffset: var(--c, 1000); } }
+.av-ring { transition: stroke-dashoffset 0.9s cubic-bezier(.2,.7,.2,1); }
+@keyframes av-sheen { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(320%) skewX(-20deg); } }
+.av-cta { position: relative; overflow: hidden; background: linear-gradient(100deg, #2a8f9c, #4fd8e8 55%, #8ff0f8); color: #061214; box-shadow: 0 10px 40px -14px rgb(79 216 232 / 0.8); }
+.av-cta:hover:not(:disabled) { box-shadow: 0 14px 50px -12px rgb(79 216 232 / 0.95); }
+.av-cta::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 30%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent); animation: av-sheen 2.8s ease-in-out infinite; }
+.av-cta:disabled { background: var(--color-ink-800); color: var(--color-steel-500); box-shadow: none; }
+.av-cta:disabled::after { display: none; }
+.ticks { transition: border-color .25s ease, box-shadow .25s ease; }
+.ticks:hover { border-color: var(--color-ink-600); }
+.ticks:hover::before, .ticks:hover::after { border-color: var(--color-signal); }
+@media (prefers-reduced-motion: reduce) { .av-spin, .av-spin-slow, .av-cta::after { animation: none; } }
+.av-pane { scrollbar-width: thin; scrollbar-color: var(--color-ink-600) transparent; }
