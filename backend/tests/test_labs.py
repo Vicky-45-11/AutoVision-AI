@@ -1,4 +1,6 @@
 """Robustness Lab, similarity search, Human vs AI challenge and the ensemble."""
+import json
+
 import numpy as np
 import pytest
 
@@ -60,14 +62,24 @@ def test_robustness_benchmark_is_measured(client):
 def test_similar_finds_the_training_image_itself(client, has_models):
     if not client.app.state.similarity.available:
         pytest.skip("similarity index not built")
-    cls = sorted(TRAIN.iterdir())[3]
-    f = sorted(cls.iterdir())[0]
-    r = client.post("/api/similar", files={"file": (f.name, f.read_bytes(), "image/jpeg")}, data={"k": "5"})
+    if TRAIN.exists():
+        # full-resolution training photo: it must find itself almost exactly
+        cls = sorted(TRAIN.iterdir())[3]
+        f = sorted(cls.iterdir())[0]
+        data, want_cls, min_sim = f.read_bytes(), cls.name, 0.99
+    else:
+        # fresh clone without the dataset: query with the index's own 112 px thumbnail,
+        # which is a downscaled, re-encoded copy, so the match is close but not exact
+        sim_dir = ROOT / "ml" / "artifacts" / "similarity"
+        items = json.loads((sim_dir / "index.json").read_text())["items"]
+        i = 1000
+        data, want_cls, min_sim = (sim_dir / "thumbs" / f"{i}.jpg").read_bytes(), items[i]["class_id"], 0.9
+    r = client.post("/api/similar", files={"file": ("q.jpg", data, "image/jpeg")}, data={"k": "5"})
     assert r.status_code == 200, r.text
     j = r.json()
     sims = [i["similarity"] for i in j["items"]]
     assert len(sims) == 5 and sims == sorted(sims, reverse=True)
-    assert sims[0] > 0.99 and j["items"][0]["class_id"] == cls.name
+    assert sims[0] > min_sim and j["items"][0]["class_id"] == want_cls
     assert client.get(j["items"][0]["thumbnail_url"]).headers["content-type"] == "image/jpeg"
     assert client.get("/api/similar/thumb/99999999").status_code == 404
 
