@@ -6,6 +6,7 @@ import { Menu, Search, X } from "lucide-react";
 import { CommandPalette, useCommandPalette } from "./CommandPalette";
 import { PartsTicker } from "./PartsTicker";
 import { ScrollProgress } from "./ScrollProgress";
+import { Preferences } from "./Preferences";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -84,7 +85,8 @@ export function SiteHeader() {
           <span className="hidden sm:inline">Search</span>
           <kbd className="hidden font-mono text-[10px] text-steel-500 sm:inline">⌘K</kbd>
         </button>
-        <div className="hidden xl:block">
+        <Preferences />
+        <div className="hidden 2xl:block">
           <ApiStatus />
         </div>
         <button className="p-2 text-steel-200 xl:hidden" onClick={() => setOpenOn(open ? null : path)} aria-expanded={open} aria-label="Toggle menu">

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Cropper from "react-easy-crop";
-import { AlertTriangle, Camera, Download, Share2, ClipboardPaste, Crop, FlaskConical, FolderOpen, GitCompare, Images, Loader2, RotateCcw, RotateCw, ScanLine, Upload, X } from "lucide-react";
+import { AlertTriangle, Sparkles, Camera, Download, Share2, ClipboardPaste, Crop, FlaskConical, FolderOpen, GitCompare, Images, Loader2, RotateCcw, RotateCw, ScanLine, Upload, X } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Panel, Stat } from "@/components/ui/panel";
@@ -25,9 +25,11 @@ import { StageList, initialStages, type StageKey, type StageState } from "./Stag
 import { GradCamViewer, type CamView } from "./GradCamViewer";
 import { ComponentInfo } from "./ComponentInfo";
 import { PartPassport } from "./PartPassport";
+import { Showroom } from "./Showroom";
 import { CompareTable } from "./CompareTable";
 import { ScanHud } from "./ScanHud";
 import { renderResultCard } from "@/lib/resultCard";
+import { play, startSpool, stopSpool } from "@/lib/sfx";
 
 type Source = { url: string; name: string };
 
@@ -62,6 +64,7 @@ export function Studio() {
   const [webcam, setWebcam] = useState(false);
   const [similar, setSimilar] = useState<SimilarResult | null>(null);
   const [similarState, setSimilarState] = useState<"idle" | "loading" | "error">("idle");
+  const [showroom, setShowroom] = useState(false);
   const router = useRouter();
 
   const fileInput = useRef<HTMLInputElement>(null);
@@ -71,6 +74,17 @@ export function Studio() {
   const urlModel = useClientValue(() => new URLSearchParams(window.location.search).get("model") ?? "", "");
   const linkedModel = models.data?.find((m) => m.id === urlModel && m.available)?.id;
   const modelId = chosenModel || linkedModel || defaultModel?.id || "";
+
+  // sound design (only when the user has turned sound on): turbo spool while scanning, chime on a result
+  useEffect(() => {
+    if (busy) startSpool();
+    else stopSpool();
+    return () => stopSpool();
+  }, [busy]);
+  const resultKey = result ? `${result.created_at}${result.predicted_class}` : null;
+  useEffect(() => {
+    if (resultKey) play("chime");
+  }, [resultKey]);
 
   const resetResult = () => {
     setResult(null);
@@ -479,6 +493,9 @@ export function Studio() {
                     <Stat label="Analysed" value={<span className="font-sans text-sm">{new Date(result.created_at).toLocaleTimeString()}</span>} hint={new Date(result.created_at).toLocaleDateString()} />
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="primary" onClick={() => (setShowroom(true), play("chime"))} data-testid="open-showroom">
+                      <Sparkles /> Showroom
+                    </Button>
                     <Button size="sm" onClick={runCompare} disabled={comparing}>
                       {comparing ? <Loader2 className="animate-spin" /> : <GitCompare />} Run on all models
                     </Button>
@@ -544,6 +561,7 @@ export function Studio() {
           {!result && <IdleBay model={models.data?.find((m) => m.id === modelId)} hasImage={!!src} />}
         </div>
       </div>
+      {result && <Showroom open={showroom} onOpenChange={setShowroom} result={result} component={component} photoUrl={analysedUrl} />}
       <WebcamDialog open={webcam} onOpenChange={setWebcam} onCapture={loadFile} />
     </div>
   );

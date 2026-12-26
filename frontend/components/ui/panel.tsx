@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Roll } from "./roll";
 
 export function Panel({ className, label, right, children, ...props }: React.HTMLAttributes<HTMLDivElement> & { label?: string; right?: React.ReactNode }) {
   return (
@@ -19,7 +20,9 @@ export function Stat({ label, value, hint, accent }: { label: string; value: Rea
   return (
     <div className="flex flex-col gap-1">
       <span className="label">{label}</span>
-      <span className={cn("font-mono text-xl tabular-nums", accent ? "text-signal" : "text-steel-100")}>{value}</span>
+      <span className={cn("font-mono text-xl tabular-nums", accent ? "text-signal" : "text-steel-100")}>
+        {typeof value === "string" || typeof value === "number" ? <Roll value={String(value)} /> : value}
+      </span>
       {hint && <span className="text-xs text-steel-400">{hint}</span>}
     </div>
   );

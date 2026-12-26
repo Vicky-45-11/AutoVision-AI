@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const route of ["/", "/studio", "/robustness", "/challenge", "/models", "/explorer", "/batch", "/history", "/dashboard"]) {
+for (const route of ["/", "/studio", "/robustness", "/challenge", "/models", "/explorer", "/batch", "/history", "/dashboard", "/teach"]) {
   test(`no horizontal overflow on ${route}`, async ({ page }) => {
     await page.goto(route);
     await page.waitForLoadState("networkidle");

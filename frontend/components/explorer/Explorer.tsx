@@ -7,6 +7,7 @@ import { Maximize2, Minus, Plus, ScanLine } from "lucide-react";
 import { Panel } from "@/components/ui/panel";
 import { Button } from "@/components/ui/button";
 import { ComponentInfo } from "@/components/studio/ComponentInfo";
+import { ExplodedEngine } from "./ExplodedEngine";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useApi } from "@/hooks/useApi";
@@ -215,6 +216,16 @@ export function Explorer() {
             ))}
         </div>
       </Panel>
+      {list.length > 0 && (
+        <ExplodedEngine
+          components={list}
+          selected={sel}
+          onPick={(id) => {
+            select(id);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      )}
     </div>
   );
 }
