@@ -373,3 +373,123 @@ main h1, main h2, main p, main .label { text-shadow: 0 1px 2px rgb(0 0 0 / .7), 
 /* gradient-clipped text has a transparent fill, so a text-shadow shows through it and greys it out:
    use a drop-shadow filter for those instead */
 main .av-platinum, main .av-gold-text, main .av-metal { text-shadow: none; filter: drop-shadow(0 2px 10px rgb(0 0 0 / .6)); }
+
+/* ---------- Part passport ---------- */
+.av-passport {
+  background:
+    radial-gradient(120% 80% at 100% 100%, rgb(201 169 110 / .07), transparent 60%),
+    repeating-radial-gradient(circle at 100% 110%, rgb(201 169 110 / .045) 0 1px, transparent 1px 14px),
+    linear-gradient(160deg, #15130f, #0b0c0d);
+  box-shadow: inset 0 0 0 4px rgb(10 11 12), inset 0 0 0 5px rgb(201 169 110 / .18);
+}
+.av-stamp {
+  display: flex; align-items: center; justify-content: center; gap: .45rem;
+  border: 2px solid #7fdc9a; color: #7fdc9a; padding: .4rem .6rem;
+  font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  transform: rotate(-4deg); box-shadow: inset 0 0 0 2px rgb(10 11 12), inset 0 0 0 3px rgb(127 220 154 / .5);
+  animation: av-stamp-in .45s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.av-stamp-warn { border-color: #ff8a3d; color: #ff8a3d; box-shadow: inset 0 0 0 2px rgb(10 11 12), inset 0 0 0 3px rgb(255 138 61 / .5); }
+@keyframes av-stamp-in { from { opacity: 0; transform: rotate(-4deg) scale(1.6); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .av-stamp { animation: none; } }
+
+/* ---------- Premium materials: carbon weave, brushed metal, cursor sheen ---------- */
+.ticks {
+  background:
+    radial-gradient(380px circle at var(--mx, -999px) var(--my, -999px), rgb(255 255 255 / .055), transparent 62%) padding-box,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 0h4v4H0z' fill='%23fff' fill-opacity='.022'/%3E%3Cpath d='M4 4h4v4H4z' fill='%23fff' fill-opacity='.022'/%3E%3Cpath d='M0 4h4v4H0z' fill='%23000' fill-opacity='.12'/%3E%3Cpath d='M4 0h4v4H4z' fill='%23000' fill-opacity='.12'/%3E%3Cpath d='M0 0l4 4M4 4l4 4' stroke='%23fff' stroke-opacity='.03'/%3E%3C/svg%3E") 0 0 / 8px 8px padding-box,
+    linear-gradient(180deg, rgb(22 25 28 / .82), rgb(12 14 16 / .78)) padding-box,
+    linear-gradient(160deg, rgb(231 214 174 / .28), rgb(255 255 255 / .05) 35%, rgb(255 255 255 / .03) 65%, rgb(79 216 232 / .18)) border-box;
+}
+.av-metal {
+  background:
+    radial-gradient(160px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / .55), transparent 70%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .09) 0 1px, rgb(0 0 0 / .04) 1px 2px, transparent 2px 4px),
+    linear-gradient(180deg, #f6efe0 0%, #d9c39a 48%, #b8975f 52%, #e2cfa4 100%);
+}
+.av-brushed {
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .035) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgb(255 255 255 / .06), rgb(255 255 255 / .01));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), inset 0 -1px 0 rgb(0 0 0 / .4);
+}
+
+/* ---------- Page transitions: camera dolly + headlight sweep ---------- */
+.av-page { animation: av-dolly .55s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes av-dolly { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.av-sweep {
+  position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden;
+}
+.av-sweep::before {
+  content: ""; position: absolute; top: -20%; bottom: -20%; width: 38%; left: -45%;
+  background: linear-gradient(100deg, transparent, rgb(255 236 200 / .10) 40%, rgb(255 246 225 / .22) 50%, rgb(255 236 200 / .10) 60%, transparent);
+  transform: skewX(-14deg); animation: av-headlight .75s cubic-bezier(.4, 0, .2, 1) forwards;
+}
+@keyframes av-headlight { to { left: 115%; } }
+@media (prefers-reduced-motion: reduce) { .av-page { animation: none; } .av-sweep { display: none; } }
+
+/* ---------- Rolling (odometer) numbers ---------- */
+.av-roll { display: inline-flex; overflow: hidden; height: 1.15em; line-height: 1.15em; vertical-align: bottom; }
+.av-roll-col { display: flex; flex-direction: column; transition: transform 1.4s cubic-bezier(.16, 1, .3, 1); }
+.av-roll-col > span { height: 1.15em; }
+
+/* ---------- Night drive theme ---------- */
+.av-theme-swap, .av-theme-swap * { transition: background-color .6s ease, border-color .6s ease, color .6s ease, opacity .6s ease !important; }
+html[data-theme="night"] { --color-gold: #4fd8e8; --color-gold-soft: #b7f3fa; background-color: #04060a; }
+html[data-theme="night"] .av-bd-photo { opacity: .08 !important; filter: saturate(0) brightness(.6); }
+html[data-theme="night"] .av-bd-light { opacity: 0; }
+html[data-theme="night"] .av-bd-asphalt {
+  background:
+    radial-gradient(60% 45% at 18% 0%, rgb(79 216 232 / .20), transparent 70%),
+    radial-gradient(50% 40% at 88% 10%, rgb(173 92 255 / .16), transparent 70%),
+    radial-gradient(70% 50% at 50% 110%, rgb(79 216 232 / .12), transparent 70%),
+    linear-gradient(180deg, rgb(4 6 10 / .55), rgb(4 6 10 / .9)) !important;
+}
+html[data-theme="night"] .av-bd-grid { opacity: .55; filter: hue-rotate(160deg) saturate(2); }
+html[data-theme="night"] .av-gold-text { background-image: linear-gradient(180deg, #d9fbff 0%, #4fd8e8 55%, #1f8a99 100%); }
+html[data-theme="night"] .av-metal { background:
+    radial-gradient(160px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / .5), transparent 70%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .09) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #d9fbff 0%, #7fe6f2 48%, #34b7c8 52%, #a6f0f8 100%); box-shadow: 0 0 24px -4px rgb(79 216 232 / .6); }
+html[data-theme="night"] .ticks { box-shadow: 0 0 0 1px rgb(79 216 232 / .06), 0 0 40px -20px rgb(79 216 232 / .5); }
+html[data-theme="night"] .av-header { box-shadow: 0 1px 0 rgb(79 216 232 / .25), 0 8px 30px -12px rgb(79 216 232 / .35); }
+html[data-theme="night"] .av-passport { border-color: rgb(79 216 232 / .4); }
+
+/* ---------- Showroom mode ---------- */
+.av-showroom { background: radial-gradient(90% 70% at 35% 30%, #1a1c20 0%, #08090b 60%, #030304 100%); animation: av-sr-fade .6s ease both; }
+@keyframes av-sr-fade { from { opacity: 0; } }
+.av-sr-spot { position: absolute; top: -10%; width: 46vw; height: 110vh; pointer-events: none; mix-blend-mode: screen; filter: blur(2px);
+  background: conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgb(255 244 222 / .16) 176deg, rgb(255 248 235 / .24) 180deg, rgb(255 244 222 / .16) 184deg, transparent 200deg);
+  animation: av-sr-spot 1.4s cubic-bezier(.2, .8, .2, 1) both; }
+.av-sr-spot-l { left: 2vw; transform-origin: 50% 0; rotate: -16deg; }
+.av-sr-spot-r { left: 22vw; transform-origin: 50% 0; rotate: 14deg; animation-delay: .25s; }
+@keyframes av-sr-spot { from { opacity: 0; } 40% { opacity: 1; } 55% { opacity: .5; } to { opacity: 1; } }
+.av-sr-floor { position: absolute; inset: auto 0 0 0; height: 38vh; background: linear-gradient(180deg, transparent, rgb(255 255 255 / .025) 40%, rgb(0 0 0 / .6)); }
+html[data-theme="night"] .av-sr-spot { background: conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgb(79 216 232 / .14) 176deg, rgb(150 240 250 / .22) 180deg, rgb(79 216 232 / .14) 184deg, transparent 200deg); }
+
+.av-sr-stage { position: relative; height: min(72vh, 620px); perspective: 1100px; display: flex; align-items: flex-end; justify-content: center; }
+.av-sr-exhibit { position: absolute; bottom: 21%; width: min(46%, 330px); aspect-ratio: 1; z-index: 2; transform-style: preserve-3d;
+  animation: av-sr-rise 1.2s cubic-bezier(.2, .8, .2, 1) both, av-sr-turn 9s ease-in-out 1.2s infinite alternate; }
+.av-sr-photo { width: 100%; height: 100%; object-fit: contain; background: #f4f4f2; border: 1px solid rgb(255 255 255 / .35);
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / .9), 0 0 0 6px rgb(14 15 17), 0 0 0 7px rgb(201 169 110 / .55); }
+.av-sr-glint { position: absolute; inset: 0; overflow: hidden; }
+.av-sr-glint::before { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 40%; transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .45), transparent); animation: av-sr-glint 4.5s ease-in-out 1.6s infinite; }
+@keyframes av-sr-glint { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+@keyframes av-sr-rise { from { opacity: 0; transform: translateY(60px) rotateY(-40deg); } }
+@keyframes av-sr-turn { from { transform: rotateY(-24deg); } to { transform: rotateY(24deg); } }
+.av-sr-reflect { position: absolute; bottom: calc(21% - min(46%, 330px) * 0 - 2px); width: min(46%, 330px); aspect-ratio: 1; object-fit: contain; z-index: 1;
+  transform: translateY(100%) scaleY(-1); opacity: .16; filter: blur(2px); background: #f4f4f2;
+  -webkit-mask-image: linear-gradient(to top, #000, transparent 45%); mask-image: linear-gradient(to top, #000, transparent 45%); animation: av-sr-fade 1.6s ease both; }
+.av-sr-table { position: absolute; bottom: 8%; width: min(88%, 620px); aspect-ratio: 1; transform: rotateX(76deg); transform-style: preserve-3d; }
+.av-sr-ring, .av-sr-rim { position: absolute; inset: 0; border-radius: 50%; }
+.av-sr-ring { background: repeating-radial-gradient(circle, rgb(255 255 255 / .05) 0 1px, transparent 1px 9px), radial-gradient(circle, #24272c 0%, #121316 62%, #0b0c0e 70%);
+  animation: av-sr-spin 14s linear infinite; }
+.av-sr-ring-2 { inset: 18%; background: conic-gradient(from 0deg, rgb(201 169 110 / .0), rgb(201 169 110 / .35), rgb(201 169 110 / 0) 30%, rgb(201 169 110 / 0) 70%, rgb(201 169 110 / .35), rgb(201 169 110 / 0)); animation-duration: 6s; mix-blend-mode: screen; }
+.av-sr-rim { box-shadow: 0 0 0 2px rgb(201 169 110 / .5), 0 0 60px 6px rgb(201 169 110 / .25), inset 0 0 50px rgb(0 0 0 / .8); }
+html[data-theme="night"] .av-sr-rim { box-shadow: 0 0 0 2px rgb(79 216 232 / .6), 0 0 70px 8px rgb(79 216 232 / .35), inset 0 0 50px rgb(0 0 0 / .8); }
+@keyframes av-sr-spin { to { transform: rotate(360deg); } }
+.av-sr-in { animation: av-sr-copy .9s cubic-bezier(.2, .8, .2, 1) var(--d, 0s) both; }
+@keyframes av-sr-copy { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
+@media (max-width: 1023px) { .av-sr-stage { height: 46vh; } .av-showroom { overflow-y: auto; } }
+@media (prefers-reduced-motion: reduce) { .av-sr-exhibit, .av-sr-ring, .av-sr-glint::before, .av-sr-spot, .av-sr-in { animation: none !important; } }

@@ -1,4 +1,5 @@
 "use client";
+import { Roll } from "@/components/ui/roll";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Component, useRef, useState, type ReactNode } from "react";
@@ -343,7 +344,7 @@ function HeroStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="label">{label}</dt>
-      <dd className="mt-1 font-mono text-2xl text-steel-100">{value}</dd>
+      <dd className="mt-1 font-mono text-2xl text-steel-100"><Roll value={value} /></dd>
     </div>
   );
 }

@@ -10,7 +10,7 @@ const buttonVariants = cva(
       variant: {
         primary: "av-metal text-ink-950",
         signal: "bg-signal text-ink-950 hover:bg-[#7ae6f1]",
-        outline: "border border-white/10 bg-white/[0.02] text-steel-100 backdrop-blur hover:border-gold/50 hover:bg-white/[0.05]",
+        outline: "av-brushed border border-white/10 bg-white/[0.02] text-steel-100 backdrop-blur hover:border-gold/50 hover:bg-white/[0.05]",
         ghost: "text-steel-300 hover:text-steel-100 hover:bg-ink-800",
         danger: "border border-bad/40 text-bad hover:bg-bad/10",
       },

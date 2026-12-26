@@ -16,6 +16,7 @@ const PAGES = [
   ["/studio", "Vision Studio", "upload, camera, Grad-CAM"],
   ["/robustness", "Robustness Lab", "stress-test an image"],
   ["/challenge", "Human vs AI", "guessing game"],
+  ["/teach", "Teach a new part", "few-shot, in your browser"],
   ["/models", "Model lab", "metrics, confusion matrix"],
   ["/explorer", "Component explorer"],
   ["/batch", "Batch analysis"],

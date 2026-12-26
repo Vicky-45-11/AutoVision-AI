@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import base64
+import hashlib
+import hmac
 import json
+import os
 import secrets
 import threading
 import time
@@ -77,19 +80,48 @@ class SimilarityIndex:
                     self._emb = np.load(self.dir / "embeddings.npy").astype(np.float32)
         return self._emb, self._meta
 
-    def search(self, entry, rgb: np.ndarray, k: int, label_of) -> dict:
+    def embed(self, entry, rgb: np.ndarray) -> np.ndarray:
+        """L2-normalised global-average-pool features of EfficientNetB0, the same space as the index."""
         import tensorflow as tf
 
-        emb, meta = self._load()
-        grad_model, _ = entry.grad_model()
-        size = entry.preprocessing["image_size"]
         from app.services.preprocessing import to_model_input
 
-        t = time.perf_counter()
-        x = to_model_input(resize_rgb(rgb, size), entry.preprocessing["mode"])
+        grad_model, _ = entry.grad_model()
+        x = to_model_input(resize_rgb(rgb, entry.preprocessing["image_size"]), entry.preprocessing["mode"])
         _, pooled = grad_model(tf.constant(x), training=False)
-        q = pooled.numpy()[0]
-        q = q / (np.linalg.norm(q) + 1e-12)
+        q = pooled.numpy()[0].astype(np.float32)
+        return q / (np.linalg.norm(q) + 1e-12)
+
+    @lru_cache(maxsize=1)
+    def prototypes(self) -> tuple[list[str], np.ndarray, np.ndarray]:
+        """Mean training embedding per class (re-normalised), and each indexed image's best match among them."""
+        emb, meta = self._load()
+        ids = np.array([it["class_id"] for it in meta["items"]])
+        classes = sorted(set(ids.tolist()), key=lambda c: next(it["class_index"] for it in meta["items"] if it["class_id"] == c))
+        protos = np.stack([emb[ids == c].mean(axis=0) for c in classes]).astype(np.float32)
+        protos /= np.linalg.norm(protos, axis=1, keepdims=True) + 1e-12
+        best_known = (emb @ protos.T).max(axis=1)
+        return classes, protos, best_known
+
+    def false_matches(self, proto: np.ndarray, label_of) -> dict:
+        """How many indexed training images (none of which are the new part) the custom prototype would steal."""
+        emb, meta = self._load()
+        _, _, best_known = self.prototypes()
+        p = proto.astype(np.float32)
+        p /= np.linalg.norm(p) + 1e-12
+        hit = (emb @ p) > best_known
+        counts: dict[str, int] = {}
+        for i in np.flatnonzero(hit):
+            c = meta["items"][int(i)]["class_id"]
+            counts[c] = counts.get(c, 0) + 1
+        worst = sorted(counts.items(), key=lambda kv: -kv[1])[:5]
+        return {"indexed_images": int(len(emb)), "false_matches": int(hit.sum()), "rate": round(float(hit.mean()), 6),
+                "by_class": [{"class_id": c, "label": label_of(c, c), "count": n} for c, n in worst]}
+
+    def search(self, entry, rgb: np.ndarray, k: int, label_of) -> dict:
+        emb, meta = self._load()
+        t = time.perf_counter()
+        q = self.embed(entry, rgb)
         sims = emb @ q
         top = np.argsort(-sims)[:k]
         items = []
@@ -109,13 +141,45 @@ class SimilarityIndex:
 
 
 # ------------------------------------------------------------------ challenge
-class Challenge:
-    """Rounds are kept in memory for 30 minutes; the answer never reaches the client before it guesses."""
+def passport(artifacts: Path, model_id: str, class_id: str, label_of) -> dict | None:
+    """Test-set facts for one class from a model's saved evaluation: its per-class scores and the classes it is
+    most often mixed up with (both directions of the confusion matrix)."""
+    d = artifacts / model_id
+    cm, rep = _read(d / "confusion_matrix.json"), _read(d / "classification_report.json")
+    if not cm or class_id not in cm["labels"]:
+        return None
+    i = cm["labels"].index(class_id)
+    m = np.array(cm["matrix"], dtype=int)
+    as_other, from_other = m[i].copy(), m[:, i].copy()  # true class -> predicted other; other -> predicted this
+    as_other[i] = from_other[i] = 0
+    both = as_other + from_other
+    looks = [{"class_id": cm["labels"][j], "label": label_of(cm["labels"][j], cm["labels"][j]), "count": int(both[j]),
+              "this_as_that": int(as_other[j]), "that_as_this": int(from_other[j])} for j in np.argsort(-both)[:3] if both[j] > 0]
+    r = (rep or {}).get(class_id) or {}
+    support = int(m[i].sum())
+    return {"model_id": model_id, "class_id": class_id, "label": label_of(class_id, class_id), "test_images": support,
+            "test_correct": int(m[i, i]), "precision": r.get("precision"), "recall": r.get("recall"), "f1": r.get("f1-score"),
+            "lookalikes": looks, "total_test_images": int(m.sum())}
 
-    def __init__(self, artifacts: Path):
+
+class Challenge:
+    """Each round is a sealed token: the image index, the four options and the start time, encrypted and signed.
+
+    Any server instance can open it, so the game works on serverless hosts (Vercel) where the round request and
+    the answer request usually reach different instances and in-memory state is lost. The true answer is never
+    readable by the client before it guesses. Set AUTOVISION_CHALLENGE_SECRET in production so the key is private;
+    without it a fixed development key is used. Rounds expire after 30 minutes, and each instance also remembers
+    the rounds it has answered so a token cannot be replayed on it.
+    """
+
+    TTL = 1800
+
+    def __init__(self, artifacts: Path, secret: str | None = None):
         self.dir = artifacts / "challenge"
         self.artifacts = artifacts
-        self.rounds: dict[str, tuple[int, list[str], float]] = {}
+        key = secret or os.getenv("AUTOVISION_CHALLENGE_SECRET") or "autovision-dev-challenge-key"
+        self._key = hashlib.sha256(key.encode()).digest()
+        self._used: dict[str, float] = {}
         self._lock = threading.Lock()
 
     @property
@@ -135,6 +199,40 @@ class Challenge:
         np.fill_diagonal(m, 0)
         return cm["labels"], m + m.T
 
+    # -- sealed round tokens (stdlib only: SHA-256 keystream + HMAC-SHA256 tag)
+    def _stream(self, nonce: bytes, n: int) -> bytes:
+        out = b"".join(hashlib.sha256(self._key + nonce + i.to_bytes(4, "big")).digest() for i in range(n // 32 + 1))
+        return out[:n]
+
+    def _seal(self, payload: dict) -> str:
+        raw = json.dumps(payload, separators=(",", ":")).encode()
+        nonce = secrets.token_bytes(12)
+        ct = bytes(a ^ b for a, b in zip(raw, self._stream(nonce, len(raw))))
+        tag = hmac.new(self._key, nonce + ct, hashlib.sha256).digest()[:16]
+        return base64.urlsafe_b64encode(nonce + tag + ct).decode().rstrip("=")
+
+    def _open(self, rid: str) -> tuple[int, list[str], float] | None:
+        try:
+            blob = base64.urlsafe_b64decode(rid + "=" * (-len(rid) % 4))
+        except (ValueError, TypeError):
+            return None
+        if len(blob) < 29:
+            return None
+        nonce, tag, ct = blob[:12], blob[12:28], blob[28:]
+        if not hmac.compare_digest(tag, hmac.new(self._key, nonce + ct, hashlib.sha256).digest()[:16]):
+            return None
+        try:
+            p = json.loads(bytes(a ^ b for a, b in zip(ct, self._stream(nonce, len(ct)))))
+            idx, options, started = int(p["i"]), [str(o) for o in p["o"]], float(p["t"])
+        except (ValueError, KeyError, TypeError):
+            return None
+        if not 0 <= idx < len(self._items()) or time.time() - started > self.TTL:
+            return None
+        with self._lock:
+            if rid in self._used:
+                return None
+        return idx, options, started
+
     def new_round(self, label_of, all_classes: list[str]) -> dict:
         items = self._items()
         idx = secrets.randbelow(len(items))
@@ -153,23 +251,24 @@ class Challenge:
         while len(options) < 4 and others:
             options.append(others.pop(int(rng.integers(len(others)))))
         rng.shuffle(options)
-        rid = secrets.token_urlsafe(12)
-        now = time.time()
-        with self._lock:
-            self.rounds = {k: v for k, v in self.rounds.items() if now - v[2] < 1800}
-            self.rounds[rid] = (idx, options, now)
+        rid = self._seal({"i": idx, "o": [str(o) for o in options], "t": round(time.time(), 1)})
         return {"round_id": rid, "image_url": f"/api/challenge/image/{rid}",
                 "options": [{"class_id": o, "label": label_of(o, o)} for o in options], "pool_size": len(items)}
 
     def image_path(self, rid: str) -> Path | None:
-        r = self.rounds.get(rid)
+        r = self._open(rid)
         return self.dir / "images" / f"{r[0]}.jpg" if r else None
 
     def answer(self, rid: str, choice: str, entry, label_of) -> dict | None:
-        with self._lock:
-            r = self.rounds.pop(rid, None)
+        r = self._open(rid)
         if not r:
             return None
+        now = time.time()
+        with self._lock:
+            if rid in self._used:
+                return None
+            self._used = {k: t for k, t in self._used.items() if now - t < self.TTL}
+            self._used[rid] = now
         idx, options, _ = r
         truth = self._items()[idx]["class_id"]
         from PIL import Image

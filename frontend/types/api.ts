@@ -241,3 +241,12 @@ export interface ChallengeAnswer {
   model_correct: boolean;
   inference_ms: number;
 }
+
+export interface Lookalike { class_id: string; label: string; count: number; this_as_that: number; that_as_this: number }
+export interface Passport {
+  model_id: string; class_id: string; label: string; test_images: number; test_correct: number;
+  precision: number | null; recall: number | null; f1: number | null; lookalikes: Lookalike[]; total_test_images: number;
+}
+export interface TeachPrototypes { model: string; layer: string; split: string; dim: number; classes: { class_id: string; label: string }[]; prototypes_b64: string }
+export interface TeachEmbedding { dim: number; embedding_b64: string; ms: number }
+export interface TeachCheck { indexed_images: number; false_matches: number; rate: number; by_class: { class_id: string; label: string; count: number }[] }

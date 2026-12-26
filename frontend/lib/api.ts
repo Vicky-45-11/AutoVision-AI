@@ -1,7 +1,7 @@
 import type {
   Analytics, BatchResponse, CompareResponse, ComponentsResponse, HistoryDetail, HistoryItem, MetricsResponse,
   ModelSummary, Prediction, StreamEvent, RobustnessResult, RobustnessBenchmark, SimilarResult, ChallengeRound,
-  ChallengeAnswer,
+  ChallengeAnswer, Passport, TeachPrototypes, TeachEmbedding, TeachCheck,
 } from "@/types/api";
 
 const RAW_API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -86,6 +86,16 @@ export const api = {
     return fetch(`${API_URL}/api/similar`, { method: "POST", body: fd }).then(handle<SimilarResult>);
   },
 
+  passport: (classId: string, modelId?: string) =>
+    fetch(`${API_URL}/api/passport/${encodeURIComponent(classId)}${modelId ? `?model_id=${encodeURIComponent(modelId)}` : ""}`).then(handle<Passport>),
+  teachPrototypes: () => fetch(`${API_URL}/api/teach/prototypes`).then(handle<TeachPrototypes>),
+  teachEmbed: (file: Blob, filename: string) => {
+    const fd = new FormData();
+    fd.append("file", file, filename);
+    return fetch(`${API_URL}/api/teach/embed`, { method: "POST", body: fd }).then(handle<TeachEmbedding>);
+  },
+  teachCheck: (embedding_b64: string) =>
+    fetch(`${API_URL}/api/teach/check`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ embedding_b64 }) }).then(handle<TeachCheck>),
   challengeRound: () => fetch(`${API_URL}/api/challenge/round`, { method: "POST" }).then(handle<ChallengeRound>),
   challengeAnswer: (roundId: string, choice: string, modelId?: string) => {
     const fd = new FormData();
