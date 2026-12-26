@@ -291,3 +291,51 @@ body {
 .av-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6df, var(--color-gold) 55%, #7a6034); border: 1px solid rgba(0,0,0,.5); box-shadow: 0 0 0 4px rgba(201,169,110,.15), 0 2px 6px rgba(0,0,0,.6); cursor: grab; }
 .av-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6df, var(--color-gold) 55%, #7a6034); border: 1px solid rgba(0,0,0,.5); cursor: grab; }
 .av-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(201,169,110,.45); }
+
+/* ---------- Automotive backdrop (components/layout/AutoBackdrop.tsx) ---------- */
+body::before { display: none; }           /* replaces the carbon weave */
+html { background-color: #08090a; }
+body { background: none !important; }  /* let the fixed backdrop show (body paints above z:-1 layers) */
+.av-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; color: #8fa3b5; }
+.av-backdrop > * { position: absolute; }
+.av-bd-asphalt { inset: 0;
+  background:
+    radial-gradient(1100px 620px at 80% -12%, rgb(201 169 110 / .10), transparent 62%),
+    radial-gradient(900px 600px at -8% 22%, rgb(79 216 232 / .05), transparent 60%),
+    linear-gradient(180deg, #0b0c0e 0%, #08090a 55%, #0a0b0c 100%);
+}
+.av-bd-asphalt::after { content: ""; position: absolute; inset: 0; opacity: .22; mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .52 0 0 0 0 .55 0 0 0 9 -7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");
+}
+.av-bd-grid { inset: 0; opacity: .5;
+  background-image:
+    linear-gradient(rgb(143 163 181 / .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(143 163 181 / .07) 1px, transparent 1px),
+    linear-gradient(rgb(143 163 181 / .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(143 163 181 / .035) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  mask-image: radial-gradient(ellipse 90% 70% at 60% 40%, #000 20%, transparent 85%);
+}
+.av-bd-tach { left: -230px; top: 70px; width: 560px; height: 560px; opacity: .13; }
+.av-bd-needle { transform: rotate(-135deg); animation: av-bd-rev 14s ease-in-out infinite; }
+@keyframes av-bd-rev { 0%, 100% { transform: rotate(-120deg); } 30% { transform: rotate(40deg); } 38% { transform: rotate(-10deg); } 60% { transform: rotate(75deg); } 75% { transform: rotate(-60deg); } }
+.av-bd-car { right: -40px; bottom: 6vh; width: min(1100px, 82vw); opacity: .16; color: #c9b48a; }
+.av-bd-draw { stroke-dasharray: 4200; stroke-dashoffset: 4200; animation: av-bd-draw 3.2s 0.4s cubic-bezier(.6,0,.2,1) forwards; }
+@keyframes av-bd-draw { to { stroke-dashoffset: 0; } }
+.av-bd-wheel { animation: av-spin 18s linear infinite; }
+.av-bd-trails { inset: auto 0 0 0; height: 44vh; mask-image: linear-gradient(to top, #000 30%, transparent); }
+.av-bd-trail { position: absolute; left: -45%; width: 45%; height: 2px; border-radius: 2px; opacity: 0; animation: av-bd-trail linear infinite; filter: blur(.4px); }
+.av-bd-head { background: linear-gradient(90deg, transparent, rgb(255 236 200 / .0) 10%, rgb(255 236 200 / .55) 85%, #fff); box-shadow: 0 0 10px rgb(255 230 180 / .45); }
+.av-bd-tail { background: linear-gradient(90deg, transparent, rgb(255 60 60 / .0) 10%, rgb(255 70 60 / .6) 85%, #ff9a8a); box-shadow: 0 0 10px rgb(255 60 60 / .45); }
+@keyframes av-bd-trail { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: .55; } 85% { opacity: .55; } 100% { transform: translateX(330%); opacity: 0; } }
+.av-bd-road { inset: auto 0 0 0; height: 2px; opacity: .25;
+  background: repeating-linear-gradient(90deg, rgb(201 169 110 / .9) 0 46px, transparent 46px 96px);
+  animation: av-bd-road 2.4s linear infinite; }
+@keyframes av-bd-road { to { background-position: -96px 0; } }
+.av-bd-vignette { inset: 0; background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / .55)); }
+@media (max-width: 768px) { .av-bd-tach { width: 360px; height: 360px; left: -200px; top: 90px; opacity: .06; } .av-bd-car { width: 130vw; right: -30vw; opacity: .08; } }
+@media (prefers-reduced-motion: reduce) {
+  .av-bd-needle, .av-bd-wheel, .av-bd-road { animation: none; }
+  .av-bd-draw { animation: none; stroke-dashoffset: 0; }
+  .av-bd-trail { animation: none; opacity: .3; transform: translateX(120%); }
+}
