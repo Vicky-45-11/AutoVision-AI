@@ -339,3 +339,22 @@ body { background: none !important; }  /* let the fixed backdrop show (body pain
   .av-bd-draw { animation: none; stroke-dashoffset: 0; }
   .av-bd-trail { animation: none; opacity: .3; transform: translateX(120%); }
 }
+
+/* ---------- Workshop photo layer (public/backdrop, graded: desaturated, darkened, warm) ---------- */
+.av-bd-photo { inset: -4%; background: #08090a url("/backdrop/warehouse-2400.webp") center 35% / cover no-repeat; opacity: .55;
+  animation: av-bd-push 60s ease-in-out infinite alternate; will-change: transform; }
+@media (max-width: 900px) { .av-bd-photo { background-image: url("/backdrop/warehouse-1200.webp"); opacity: .45; } }
+@keyframes av-bd-push { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); } }
+/* overhead work-light sweeping slowly across the hall */
+.av-bd-light { inset: 0; mix-blend-mode: screen; opacity: .5;
+  background: linear-gradient(105deg, transparent 35%, rgb(231 214 174 / .10) 48%, rgb(231 214 174 / .16) 50%, rgb(231 214 174 / .10) 52%, transparent 65%);
+  background-size: 250% 100%; animation: av-bd-sweep 22s ease-in-out infinite; }
+@keyframes av-bd-sweep { 0% { background-position: 120% 0; } 50% { background-position: -20% 0; } 100% { background-position: 120% 0; } }
+/* asphalt layer becomes a tinted glaze over the photo so text stays readable */
+.av-bd-asphalt { background:
+    radial-gradient(1100px 620px at 80% -12%, rgb(201 169 110 / .14), transparent 62%),
+    radial-gradient(900px 600px at -8% 22%, rgb(79 216 232 / .05), transparent 60%),
+    linear-gradient(180deg, rgb(8 9 10 / .55) 0%, rgb(8 9 10 / .72) 45%, rgb(8 9 10 / .88) 100%) !important; }
+.av-bd-car { opacity: .10; }
+.av-bd-vignette { background: radial-gradient(ellipse 115% 85% at 50% 35%, transparent 45%, rgb(0 0 0 / .75)) !important; }
+@media (prefers-reduced-motion: reduce) { .av-bd-photo, .av-bd-light { animation: none; } }

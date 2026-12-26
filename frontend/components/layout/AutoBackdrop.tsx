@@ -1,5 +1,5 @@
 /**
- * Site-wide automotive backdrop: asphalt, an engineering-drawing grid, a faint
+ * Site-wide automotive backdrop: a graded workshop photo, asphalt, an engineering-drawing grid, a faint
  * tachometer, an original sedan blueprint and long-exposure light trails.
  * Purely decorative (aria-hidden), fixed behind every page, no JS.
  */
@@ -8,6 +8,9 @@ const TICKS = Array.from({ length: 41 }, (_, i) => i);
 export function AutoBackdrop() {
   return (
     <div aria-hidden className="av-backdrop">
+      {/* graded workshop photo (Unsplash licence), slow push-in, with a sweeping overhead light */}
+      <div className="av-bd-photo" />
+      <div className="av-bd-light" />
       <div className="av-bd-asphalt" />
       <div className="av-bd-grid" />
 
