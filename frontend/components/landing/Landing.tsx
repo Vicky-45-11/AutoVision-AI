@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { Component, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { api } from "@/lib/api";
 import { SAMPLES } from "@/lib/samples";
 import { cn, compact, ms, pct } from "@/lib/utils";
 import { useApi } from "@/hooks/useApi";
+import { useClientValue } from "@/hooks/useClientValue";
 import { useReveal } from "@/hooks/useReveal";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { REPO_URL } from "@/components/layout/SiteFooter";
@@ -47,6 +48,7 @@ const STACK = [
 export function Landing() {
   const scope = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  const webgl = useClientValue<boolean | null>(hasWebGL, null);
   useReveal(scope);
   const models = useApi(() => api.models());
   const comps = useApi(() => api.components());
@@ -59,23 +61,23 @@ export function Landing() {
     <div ref={scope}>
       {/* HERO */}
       <section className="relative overflow-hidden border-b border-ink-700">
-        <div className="bg-grid absolute inset-0" aria-hidden />
+        <div className="av-hero-light absolute inset-0" aria-hidden />
         <div className="relative mx-auto grid max-w-[1440px] items-center gap-10 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-20">
           <div>
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="label mb-6 flex items-center gap-3">
-              <span className="h-px w-8 bg-signal" /> Automotive component recognition
+              <span className="h-px w-8 bg-gold" /> <span className="text-gold-soft">Automotive component recognition</span>
             </motion.p>
             <motion.h1
               initial={reduced ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
-              className="display text-[clamp(3rem,8vw,6.5rem)] font-semibold leading-[0.9] text-paper"
+              className="display av-platinum text-[clamp(3rem,8vw,6.5rem)] font-semibold leading-[0.9]"
             >
               AUTOVISION
               <br />
-              <span className="text-steel-400">AI</span>
+              <span className="av-gold-text">AI</span>
             </motion.h1>
-            <motion.p initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7 }} className="mt-6 text-2xl font-light text-steel-100 sm:text-3xl">
+            <motion.p initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7 }} className="mt-6 font-serif text-3xl italic text-paper sm:text-4xl">
               See Beyond the Surface.
             </motion.p>
             <motion.p initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-4 max-w-xl text-base leading-relaxed text-steel-400">
@@ -103,7 +105,7 @@ export function Landing() {
             </div>
           </div>
           <div className="ticks relative aspect-square w-full border border-ink-700 bg-ink-950 lg:aspect-[1/1.02]">
-            <BrakeAssembly3D reduced={reduced} />
+            {webgl === false ? <NoWebGL /> : webgl && <GLBoundary fallback={<NoWebGL />}><BrakeAssembly3D reduced={reduced} /></GLBoundary>}
             <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-between p-3 font-mono text-[10px] uppercase tracking-[0.14em] text-steel-500">
               <span>Inspection preview</span>
               <span>Procedural model · drag to rotate</span>
@@ -327,8 +329,8 @@ function Section({ id, kicker, title, children }: { id: string; kicker: string; 
   return (
     <section id={id} className="scroll-mt-16 border-b border-ink-700">
       <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:py-24">
-        <p className="label mb-3" data-reveal>{kicker}</p>
-        <h2 className="display mb-10 max-w-3xl text-3xl font-medium leading-tight text-paper sm:text-4xl" data-reveal>
+        <p className="label mb-3 flex items-center gap-2 text-gold-soft/80" data-reveal><span aria-hidden className="h-px w-6 bg-gold/60" />{kicker}</p>
+        <h2 className="display av-platinum mb-10 max-w-3xl text-3xl font-medium leading-tight sm:text-4xl" data-reveal>
           {title}
         </h2>
         {children}
@@ -478,6 +480,38 @@ function XaiPreview() {
         </Button>
       </div>
       {state === "error" && <p className="mt-2 text-xs text-bad">API unavailable.</p>}
+    </div>
+  );
+}
+
+let glCache: boolean | undefined;
+function hasWebGL() {
+  if (glCache !== undefined) return glCache;
+  try {
+    const c = document.createElement("canvas");
+    return (glCache = !!(c.getContext("webgl2") || c.getContext("webgl")));
+  } catch {
+    return (glCache = false);
+  }
+}
+
+// Devices without WebGL (or a crashed GPU context) get a still image instead of a broken page.
+class GLBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function NoWebGL() {
+  return (
+    <div className="bg-grid absolute inset-0 flex items-center justify-center p-10">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/samples/brake_caliper.jpg" alt="Brake caliper from the held-out test split" className="max-h-full max-w-full border border-ink-700 object-contain opacity-90" />
+      <span className="absolute bottom-12 right-3 font-mono text-[10px] uppercase tracking-[0.14em] text-steel-500">3D preview needs WebGL</span>
     </div>
   );
 }

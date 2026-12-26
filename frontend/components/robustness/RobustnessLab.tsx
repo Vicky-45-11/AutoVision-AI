@@ -1,4 +1,5 @@
 "use client";
+import { PageTitle } from "@/components/ui/page-title";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, FlaskConical, FolderOpen, Loader2, ShieldAlert, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -66,14 +67,12 @@ export function RobustnessLab() {
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6">
-      <div className="mb-6 max-w-3xl">
-        <p className="label">Stress testing</p>
-        <h1 className="display text-3xl font-medium text-paper">Robustness Lab</h1>
+      <div className="mb-6 max-w-3xl"><PageTitle kicker="Stress testing" lead="Robustness" accent="Lab">
         <p className="mt-2 text-steel-300">
           Real workshop photos are blurry, dark, compressed or partly covered. Pick an image and a severity: the API applies ten corruptions and runs the
           selected model on every version, so you can see where the prediction holds and where it breaks.
         </p>
-      </div>
+      </PageTitle></div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">

@@ -1,4 +1,5 @@
 "use client";
+import { PageTitle } from "@/components/ui/page-title";
 import { useMemo, useRef, useState } from "react";
 import { GitCompare, Loader2, Upload } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ConfusionMatrix } from "@/components/charts/ConfusionMatrix";
 import { CompareTable } from "@/components/studio/CompareTable";
+import { ModelTuner } from "./ModelTuner";
 import { api } from "@/lib/api";
 import { ACCEPT, checkFile } from "@/lib/image";
 import { cn, compact, ms, pct } from "@/lib/utils";
@@ -40,14 +42,12 @@ export function ModelLab() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-8 px-4 py-8 sm:px-6">
-      <div>
-        <p className="label">Research</p>
-        <h1 className="display text-3xl font-medium text-paper">Model Comparison Laboratory</h1>
+      <PageTitle kicker="Research" lead="Model Comparison" accent="Laboratory">
         <p className="mt-2 max-w-3xl text-sm text-steel-400">
           Every number here is read from the evaluation artefacts written by <code className="font-mono text-steel-300">ml/evaluation/evaluate.py</code> on the held-out test split
           {metrics.data?.dataset ? ` (${metrics.data.dataset.split_totals.test} images, ${metrics.data.dataset.num_classes} classes)` : ""}. Models that have not been trained are marked as such.
         </p>
-      </div>
+      </PageTitle>
       {metrics.error && <p className="text-sm text-bad">Could not load metrics: {metrics.error}</p>}
 
       {/* Summary table */}
@@ -94,6 +94,14 @@ export function ModelLab() {
         </div>
         <p className="border-t border-ink-700 px-4 py-2 text-xs text-steel-500">Latency: single image, batch size 1, 40 runs after warm-up, 4-vCPU machine without GPU. Training time is wall-clock on the same CPU. The ensemble averages the probabilities of the members listed in its name; its members were chosen on the validation split, and it runs them one after another.</p>
       </Panel>
+
+      {models.data && (
+        <Panel label="Model tuner · pick by budget">
+          <div className="p-5">
+            <ModelTuner models={models.data} />
+          </div>
+        </Panel>
+      )}
 
       {evaluated.length > 0 && (
         <div className="grid gap-6 lg:grid-cols-2">

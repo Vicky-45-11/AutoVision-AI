@@ -4,7 +4,9 @@ import type {
   ChallengeAnswer,
 } from "@/types/api";
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+const RAW_API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+// A remote https API is reached through this site's /backend rewrite (see next.config.ts).
+export const API_URL = RAW_API_URL.startsWith("https://") && process.env.NEXT_PUBLIC_API_PROXY !== "0" ? "/backend" : RAW_API_URL;
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {

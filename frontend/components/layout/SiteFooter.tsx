@@ -6,7 +6,7 @@ export const REPO_URL = process.env.NEXT_PUBLIC_REPO_URL || "";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-ink-700 bg-ink-950">
+    <footer className="av-tread border-t border-ink-700 bg-ink-950">
       <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div className="space-y-3">
           <div className="flex items-center gap-2.5">
