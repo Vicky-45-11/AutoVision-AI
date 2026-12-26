@@ -7,6 +7,8 @@
 Automobile component recognition with convolutional neural networks and Grad-CAM explanations.
 TensorFlow/Keras models · FastAPI inference service · Next.js engineering workspace.
 
+**[Try it live](https://vicky-45-11.github.io/AutoVision-AI/)**: the in-browser edition on GitHub Pages. Three of the trained models run in your browser with ONNX Runtime Web, so photos never leave your device.
+
 </div>
 
 ![Vision Studio](docs/images/screenshot-studio.jpg)
@@ -172,7 +174,7 @@ autovision-ai/
 │   ├── evaluation/    metrics, plots, results report
 │   ├── explainability/ Grad-CAM checks and figure, similarity index + challenge set
 │   ├── notebooks/     Colab training notebook
-│   └── artifacts/     trained models + metrics (weights git-ignored)
+│   └── artifacts/     trained models + metrics (weights committed)
 ├── web-demo/          in-browser edition: index.html + build.py (ONNX Runtime Web)
 ├── docs/              API, deployment, results, images
 ├── .github/workflows/ CI
