@@ -445,7 +445,7 @@ def challenge_round(reg: RegistryDep, ch: Annotated[lab.Challenge, Depends(chall
 
 @router.get("/api/challenge/image/{round_id}", tags=["labs"])
 def challenge_image(round_id: str, ch: Annotated[lab.Challenge, Depends(challenge)]):
-    p = ch.image_path(round_id) if re.fullmatch(r"[\w-]{8,32}", round_id) else None
+    p = ch.image_path(round_id) if re.fullmatch(r"[\w-]{40,600}", round_id) else None
     if not p:
         raise HTTPException(404, "Round not found or already answered.")
     return FileResponse(p, media_type="image/jpeg", headers={"Cache-Control": "no-store"})

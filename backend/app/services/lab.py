@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import base64
+import hashlib
+import hmac
 import json
+import os
 import secrets
 import threading
 import time
@@ -110,12 +113,23 @@ class SimilarityIndex:
 
 # ------------------------------------------------------------------ challenge
 class Challenge:
-    """Rounds are kept in memory for 30 minutes; the answer never reaches the client before it guesses."""
+    """Each round is a sealed token: the image index, the four options and the start time, encrypted and signed.
 
-    def __init__(self, artifacts: Path):
+    Any server instance can open it, so the game works on serverless hosts (Vercel) where the round request and
+    the answer request usually reach different instances and in-memory state is lost. The true answer is never
+    readable by the client before it guesses. Set AUTOVISION_CHALLENGE_SECRET in production so the key is private;
+    without it a fixed development key is used. Rounds expire after 30 minutes, and each instance also remembers
+    the rounds it has answered so a token cannot be replayed on it.
+    """
+
+    TTL = 1800
+
+    def __init__(self, artifacts: Path, secret: str | None = None):
         self.dir = artifacts / "challenge"
         self.artifacts = artifacts
-        self.rounds: dict[str, tuple[int, list[str], float]] = {}
+        key = secret or os.getenv("AUTOVISION_CHALLENGE_SECRET") or "autovision-dev-challenge-key"
+        self._key = hashlib.sha256(key.encode()).digest()
+        self._used: dict[str, float] = {}
         self._lock = threading.Lock()
 
     @property
@@ -135,6 +149,40 @@ class Challenge:
         np.fill_diagonal(m, 0)
         return cm["labels"], m + m.T
 
+    # -- sealed round tokens (stdlib only: SHA-256 keystream + HMAC-SHA256 tag)
+    def _stream(self, nonce: bytes, n: int) -> bytes:
+        out = b"".join(hashlib.sha256(self._key + nonce + i.to_bytes(4, "big")).digest() for i in range(n // 32 + 1))
+        return out[:n]
+
+    def _seal(self, payload: dict) -> str:
+        raw = json.dumps(payload, separators=(",", ":")).encode()
+        nonce = secrets.token_bytes(12)
+        ct = bytes(a ^ b for a, b in zip(raw, self._stream(nonce, len(raw))))
+        tag = hmac.new(self._key, nonce + ct, hashlib.sha256).digest()[:16]
+        return base64.urlsafe_b64encode(nonce + tag + ct).decode().rstrip("=")
+
+    def _open(self, rid: str) -> tuple[int, list[str], float] | None:
+        try:
+            blob = base64.urlsafe_b64decode(rid + "=" * (-len(rid) % 4))
+        except (ValueError, TypeError):
+            return None
+        if len(blob) < 29:
+            return None
+        nonce, tag, ct = blob[:12], blob[12:28], blob[28:]
+        if not hmac.compare_digest(tag, hmac.new(self._key, nonce + ct, hashlib.sha256).digest()[:16]):
+            return None
+        try:
+            p = json.loads(bytes(a ^ b for a, b in zip(ct, self._stream(nonce, len(ct)))))
+            idx, options, started = int(p["i"]), [str(o) for o in p["o"]], float(p["t"])
+        except (ValueError, KeyError, TypeError):
+            return None
+        if not 0 <= idx < len(self._items()) or time.time() - started > self.TTL:
+            return None
+        with self._lock:
+            if rid in self._used:
+                return None
+        return idx, options, started
+
     def new_round(self, label_of, all_classes: list[str]) -> dict:
         items = self._items()
         idx = secrets.randbelow(len(items))
@@ -153,23 +201,24 @@ class Challenge:
         while len(options) < 4 and others:
             options.append(others.pop(int(rng.integers(len(others)))))
         rng.shuffle(options)
-        rid = secrets.token_urlsafe(12)
-        now = time.time()
-        with self._lock:
-            self.rounds = {k: v for k, v in self.rounds.items() if now - v[2] < 1800}
-            self.rounds[rid] = (idx, options, now)
+        rid = self._seal({"i": idx, "o": [str(o) for o in options], "t": round(time.time(), 1)})
         return {"round_id": rid, "image_url": f"/api/challenge/image/{rid}",
                 "options": [{"class_id": o, "label": label_of(o, o)} for o in options], "pool_size": len(items)}
 
     def image_path(self, rid: str) -> Path | None:
-        r = self.rounds.get(rid)
+        r = self._open(rid)
         return self.dir / "images" / f"{r[0]}.jpg" if r else None
 
     def answer(self, rid: str, choice: str, entry, label_of) -> dict | None:
-        with self._lock:
-            r = self.rounds.pop(rid, None)
+        r = self._open(rid)
         if not r:
             return None
+        now = time.time()
+        with self._lock:
+            if rid in self._used:
+                return None
+            self._used = {k: t for k, t in self._used.items() if now - t < self.TTL}
+            self._used[rid] = now
         idx, options, _ = r
         truth = self._items()[idx]["class_id"]
         from PIL import Image

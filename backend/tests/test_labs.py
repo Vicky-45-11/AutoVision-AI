@@ -118,3 +118,27 @@ def test_ensemble_is_listed_and_averages_members(client, registry, has_models):
     rgb = np.asarray(Image.open(path).convert("RGB"))
     mean = np.mean([classify(m, rgb).probs for m in ens.members], axis=0)
     assert abs(float(mean.max()) - j["confidence"]) < 1e-4
+
+
+def test_challenge_round_survives_another_instance(client, has_models):
+    """Serverless hosts answer from a different process than the one that made the round."""
+    from app.services.lab import Challenge
+
+    ch = client.app.state.challenge
+    if not ch.available:
+        pytest.skip("challenge images not installed")
+    rnd = client.post("/api/challenge/round").json()
+    fresh = Challenge(ch.artifacts)  # a new instance with no memory of the round
+    client.app.state.challenge = fresh
+    try:
+        assert client.get(rnd["image_url"]).status_code == 200
+        ids = [o["class_id"] for o in rnd["options"]]
+        a = client.post("/api/challenge/answer", data={"round_id": rnd["round_id"], "choice": ids[1]})
+        assert a.status_code == 200 and a.json()["true_class"] in ids
+        # a tampered token, or one sealed with another key, is refused
+        bad = rnd["round_id"][:-2] + ("AA" if rnd["round_id"][-2:] != "AA" else "BB")
+        assert client.get(f"/api/challenge/image/{bad}").status_code == 404
+        other = Challenge(ch.artifacts, secret="another-key").new_round(lambda c, d: d, ids)
+        assert client.post("/api/challenge/answer", data={"round_id": other["round_id"], "choice": ids[0]}).status_code == 404
+    finally:
+        client.app.state.challenge = ch
