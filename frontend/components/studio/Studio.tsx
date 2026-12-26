@@ -286,9 +286,9 @@ export function Studio() {
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="label">Workspace · AV-01</p>
+          <p className="label flex items-center gap-3"><span className="h-px w-8 bg-gold" /><span className="text-gold-soft">Workspace · AV-01</span></p>
           <h1 className="display text-4xl font-medium text-paper sm:text-5xl">
-            Vision <span className="bg-gradient-to-r from-signal to-[#8ff0f8] bg-clip-text text-transparent">Studio</span>
+            <span className="av-platinum">Vision</span> <span className="font-serif font-normal italic tracking-normal av-gold-text">Studio</span>
           </h1>
           <p className="mt-2 max-w-xl text-sm text-steel-400">Identify a car part from one photo, see where the network looked, and cross-check it against every trained model.</p>
         </div>
@@ -449,7 +449,7 @@ export function Studio() {
                   <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
                       <p className="label">{component?.system_label ?? "Predicted component"}</p>
-                      <p className="display mt-1 text-4xl font-medium text-paper">{result.predicted_label}</p>
+                      <p className="display av-platinum mt-1 text-4xl font-medium">{result.predicted_label}</p>
                     </div>
                     <ConfidenceRing value={result.confidence} warn={result.low_confidence} />
                   </div>

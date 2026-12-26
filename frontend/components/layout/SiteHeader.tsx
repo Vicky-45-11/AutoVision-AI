@@ -51,12 +51,12 @@ export function SiteHeader() {
   const open = openOn === path;
   const [palette, setPalette] = useCommandPalette();
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-700/80 bg-ink-950/90 backdrop-blur">
+    <header className="av-header sticky top-0 z-40 border-b border-white/[0.06] bg-ink-950/70 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-6 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5" aria-label="AutoVision AI home">
           <Logo />
           <span className="display text-[15px] font-semibold tracking-tight">
-            AUTOVISION<span className="text-signal"> AI</span>
+            AUTOVISION<span className="av-gold-text"> AI</span>
           </span>
         </Link>
         <nav className="hidden flex-1 items-center gap-0.5 xl:flex" aria-label="Main">
@@ -66,7 +66,7 @@ export function SiteHeader() {
               href={n.href}
               className={cn(
                 "px-2.5 py-1.5 text-[13px] text-steel-300 transition-colors hover:text-white",
-                path.startsWith(n.href) && "text-white shadow-[inset_0_-1px_0_var(--color-signal)]",
+                path.startsWith(n.href) && "text-white shadow-[inset_0_-1px_0_var(--color-gold)]",
               )}
             >
               {n.label}

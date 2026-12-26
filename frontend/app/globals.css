@@ -18,9 +18,12 @@
   --color-amber: #ff8a3d;
   --color-ok: #6fdc8c;
   --color-bad: #ff5d5d;
+  --color-gold: #c9a96e;
+  --color-gold-soft: #e7d6ae;
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-serif: var(--font-serif), ui-serif, Georgia, serif;
 }
 
 :root {
@@ -223,3 +226,59 @@ body::before {
   background: repeating-linear-gradient(115deg, transparent 0 8px, #262b30 8px 14px), repeating-linear-gradient(65deg, transparent 0 8px, #1b1f23 8px 14px);
   mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
 @media (prefers-reduced-motion: reduce) { .av-track, .av-led, .av-needle, .av-spin-rotor { animation: none; } }
+
+
+/* ---------- Premium finish (overrides the garage layer where they meet) ---------- */
+/* quieter backdrop: soft spotlights and film grain instead of a loud weave */
+body::before { opacity: .18; }
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .035; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body {
+  background-image:
+    radial-gradient(1100px 620px at 80% -12%, rgb(201 169 110 / 0.09), transparent 62%),
+    radial-gradient(900px 600px at -8% 18%, rgb(79 216 232 / 0.05), transparent 60%),
+    radial-gradient(1400px 900px at 50% 120%, rgb(255 255 255 / 0.025), transparent 60%);
+}
+/* panels: smoked glass with a champagne-to-steel hairline and soft depth */
+.ticks {
+  border-radius: 14px;
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg, rgb(22 25 28 / .82), rgb(12 14 16 / .78)) padding-box,
+    linear-gradient(160deg, rgb(231 214 174 / .28), rgb(255 255 255 / .05) 35%, rgb(255 255 255 / .03) 65%, rgb(79 216 232 / .18)) border-box;
+  box-shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 30px 60px -30px rgb(0 0 0 / .8), 0 10px 24px -18px rgb(0 0 0 / .6);
+  backdrop-filter: blur(10px);
+}
+.ticks > header { border-color: rgb(255 255 255 / .06) !important; }
+.ticks::before, .ticks::after { display: none; }
+.ticks:hover { box-shadow: 0 1px 0 rgb(255 255 255 / .05) inset, 0 34px 70px -30px rgb(0 0 0 / .85), 0 0 0 1px rgb(201 169 110 / .12); }
+/* labels get a touch of champagne */
+.label { color: #9a9488; }
+/* brushed-platinum and champagne type */
+.av-platinum { background: linear-gradient(180deg, #ffffff 0%, #dfe3e7 45%, #8d959d 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.av-gold-text { background: linear-gradient(180deg, #f4e6c4 0%, #c9a96e 55%, #8a6d3b 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* metallic buttons */
+.av-metal { background: linear-gradient(180deg, #f6efe0 0%, #d9c39a 48%, #b8975f 52%, #e2cfa4 100%); box-shadow: 0 1px 0 rgb(255 255 255 / .6) inset, 0 12px 30px -12px rgb(201 169 110 / .6); }
+.av-metal:hover { filter: brightness(1.06); }
+.av-cta { background: linear-gradient(180deg, #f6efe0 0%, #dcc69c 46%, #b8975f 54%, #e7d6ae 100%); color: #1b1408; border-radius: 12px; box-shadow: 0 1px 0 rgb(255 255 255 / .65) inset, 0 16px 44px -16px rgb(201 169 110 / .75); }
+.av-cta:hover:not(:disabled) { box-shadow: 0 1px 0 rgb(255 255 255 / .65) inset, 0 20px 56px -14px rgb(201 169 110 / .95); }
+.av-cta::after { animation-duration: 4.5s; }
+.av-cta .av-start { color: var(--color-gold-soft); box-shadow: 0 0 0 2px rgb(0 0 0 / .25), 0 0 0 4px rgb(255 255 255 / .5); }
+.av-cta:disabled { border-radius: 12px; }
+.av-card-on { box-shadow: 0 0 0 1px rgb(201 169 110 / .3), 0 12px 34px -14px rgb(201 169 110 / .5); }
+/* model cards, toggles and stat strips pick up the same soft radius */
+[role="radiogroup"] > button, label.border, dl.border { border-radius: 10px; }
+.av-header { box-shadow: 0 1px 0 rgb(201 169 110 / .08); }
+.av-ticker { background: rgb(8 9 10 / .55) !important; border-color: rgb(255 255 255 / .04) !important; }
+.av-ticker a { color: #8f8a80; }
+.av-ticker a:hover { color: var(--color-gold-soft); }
+/* hero lighting: a key light from the top right and a faint floor reflection */
+.av-hero-light {
+  background:
+    radial-gradient(700px 420px at 78% 30%, rgb(201 169 110 / .12), transparent 70%),
+    radial-gradient(500px 300px at 20% 90%, rgb(79 216 232 / .06), transparent 70%),
+    linear-gradient(180deg, transparent 70%, rgb(255 255 255 / .02));
+}
+::selection { background: rgb(201 169 110 / .35); color: #fff; }

@@ -36,8 +36,8 @@ export function PartsTicker() {
     ));
   return (
     <div className="av-ticker relative h-7 overflow-hidden border-b border-ink-800 bg-ink-950/80 font-mono text-[10.5px] uppercase tracking-[0.12em]" aria-label={`${list.length} parts the model recognises`}>
-      <span className="absolute inset-y-0 left-0 z-10 flex items-center gap-2 border-r border-ink-700 bg-ink-950 pl-4 pr-4 text-signal shadow-[16px_0_16px_-4px_var(--color-ink-950)]">
-        <span className="av-led h-1.5 w-1.5 rounded-full bg-signal" /> {comps.data!.supported_count} parts on the line
+      <span className="absolute inset-y-0 left-0 z-10 flex items-center gap-2 border-r border-ink-700 bg-ink-950 pl-4 pr-4 text-gold-soft shadow-[16px_0_16px_-4px_var(--color-ink-950)]">
+        <span className="av-led h-1.5 w-1.5 rounded-full bg-gold" /> {comps.data!.supported_count} parts on the line
       </span>
       <div className="av-track flex h-full w-max items-center">
         {row(false)}

@@ -22,13 +22,13 @@ export function ModelCards({ models, value, onChange }: { models: ModelSummary[]
             onClick={() => onChange(m.id)}
             className={cn(
               "group relative overflow-hidden border p-3 text-left transition-all duration-200",
-              on ? "av-card-on border-signal/70 bg-signal/[0.06]" : "border-ink-700 bg-ink-950/40 hover:-translate-y-0.5 hover:border-steel-500",
+              on ? "av-card-on border-gold/60 bg-gold/[0.05]" : "border-ink-700 bg-ink-950/40 hover:-translate-y-0.5 hover:border-steel-500",
               !m.available && "cursor-not-allowed opacity-40",
             )}
           >
             <div className="flex items-start justify-between gap-2">
               <span className="text-sm leading-tight text-paper">{m.display_name}</span>
-              {on ? <Check className="h-4 w-4 shrink-0 text-signal" /> : m.is_default && <span className="font-mono text-[9px] uppercase tracking-wider text-steel-500">default</span>}
+              {on ? <Check className="h-4 w-4 shrink-0 text-gold" /> : m.is_default && <span className="font-mono text-[9px] uppercase tracking-wider text-steel-500">default</span>}
             </div>
             {m.available && m.metrics ? (
               <>

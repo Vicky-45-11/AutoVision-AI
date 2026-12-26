@@ -61,23 +61,23 @@ export function Landing() {
     <div ref={scope}>
       {/* HERO */}
       <section className="relative overflow-hidden border-b border-ink-700">
-        <div className="bg-grid absolute inset-0" aria-hidden />
+        <div className="av-hero-light absolute inset-0" aria-hidden />
         <div className="relative mx-auto grid max-w-[1440px] items-center gap-10 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-20">
           <div>
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="label mb-6 flex items-center gap-3">
-              <span className="h-px w-8 bg-signal" /> Automotive component recognition
+              <span className="h-px w-8 bg-gold" /> <span className="text-gold-soft">Automotive component recognition</span>
             </motion.p>
             <motion.h1
               initial={reduced ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
-              className="display text-[clamp(3rem,8vw,6.5rem)] font-semibold leading-[0.9] text-paper"
+              className="display av-platinum text-[clamp(3rem,8vw,6.5rem)] font-semibold leading-[0.9]"
             >
               AUTOVISION
               <br />
-              <span className="text-steel-400">AI</span>
+              <span className="av-gold-text">AI</span>
             </motion.h1>
-            <motion.p initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7 }} className="mt-6 text-2xl font-light text-steel-100 sm:text-3xl">
+            <motion.p initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7 }} className="mt-6 font-serif text-3xl italic text-paper sm:text-4xl">
               See Beyond the Surface.
             </motion.p>
             <motion.p initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-4 max-w-xl text-base leading-relaxed text-steel-400">
