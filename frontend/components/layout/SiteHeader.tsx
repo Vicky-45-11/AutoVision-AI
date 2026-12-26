@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Menu, Search, X } from "lucide-react";
 import { CommandPalette, useCommandPalette } from "./CommandPalette";
 import { PartsTicker } from "./PartsTicker";
+import { ScrollProgress } from "./ScrollProgress";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -103,6 +104,7 @@ export function SiteHeader() {
       )}
       <CommandPalette open={palette} onOpenChange={setPalette} />
       <PartsTicker />
+      <ScrollProgress />
     </header>
   );
 }

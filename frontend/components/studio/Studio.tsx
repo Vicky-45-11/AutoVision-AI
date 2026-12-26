@@ -67,7 +67,9 @@ export function Studio() {
   const camInput = useRef<HTMLInputElement>(null);
 
   const defaultModel = models.data?.find((m) => m.is_default) ?? models.data?.find((m) => m.available);
-  const modelId = chosenModel || defaultModel?.id || "";
+  const urlModel = useClientValue(() => new URLSearchParams(window.location.search).get("model") ?? "", "");
+  const linkedModel = models.data?.find((m) => m.id === urlModel && m.available)?.id;
+  const modelId = chosenModel || linkedModel || defaultModel?.id || "";
 
   const resetResult = () => {
     setResult(null);

@@ -1,4 +1,5 @@
 "use client";
+import { PageTitle } from "@/components/ui/page-title";
 import { useMemo, useRef, useState } from "react";
 import { AlertTriangle, Download, FolderOpen, Loader2, Play, Square, Trash2 } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -110,11 +111,9 @@ export function BatchAnalysis() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-8 sm:px-6">
-      <div>
-        <p className="label">Workspace</p>
-        <h1 className="display text-3xl font-medium text-paper">Batch Analysis</h1>
+      <PageTitle kicker="Workspace" lead="Batch" accent="Analysis">
         <p className="mt-2 text-sm text-steel-400">Up to {MAX_FILES} images per batch. Files are sent {CHUNK} at a time and processed with bounded concurrency on the server; progress counts completed results.</p>
-      </div>
+      </PageTitle>
 
       <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">

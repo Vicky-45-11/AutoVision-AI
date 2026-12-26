@@ -282,3 +282,12 @@ body {
     linear-gradient(180deg, transparent 70%, rgb(255 255 255 / .02));
 }
 ::selection { background: rgb(201 169 110 / .35); color: #fff; }
+
+/* ---------- Round 5: page titles, tuner, scroll progress ---------- */
+.av-page-title { position: relative; padding-bottom: 4px; }
+.av-page-title::after { content: ""; display: block; margin-top: 18px; height: 1px; max-width: 520px; background: linear-gradient(90deg, rgba(201,169,110,.55), rgba(201,169,110,0)); }
+.av-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; transform: scaleX(0); transform-origin: 0 50%; background: linear-gradient(90deg, #8a6f3e, var(--color-gold) 45%, var(--color-gold-soft)); box-shadow: 0 0 12px rgba(201,169,110,.55); pointer-events: none; }
+.av-range { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 99px; background: linear-gradient(90deg, rgba(201,169,110,.65), rgba(255,255,255,.08)); outline: none; }
+.av-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6df, var(--color-gold) 55%, #7a6034); border: 1px solid rgba(0,0,0,.5); box-shadow: 0 0 0 4px rgba(201,169,110,.15), 0 2px 6px rgba(0,0,0,.6); cursor: grab; }
+.av-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6df, var(--color-gold) 55%, #7a6034); border: 1px solid rgba(0,0,0,.5); cursor: grab; }
+.av-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(201,169,110,.45); }

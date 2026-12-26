@@ -1,4 +1,5 @@
 "use client";
+import { PageTitle } from "@/components/ui/page-title";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, Bot, Loader2, RotateCcw, Trophy, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -105,14 +106,12 @@ export function Challenge() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <p className="label">Game</p>
-          <h1 className="display text-3xl font-medium text-paper">Human vs AI</h1>
+        <div className="max-w-2xl"><PageTitle kicker="Game" lead="Human" accent="vs AI">
           <p className="mt-2 text-steel-300">
             Name the part in a held-out test photo the models never trained on. The three wrong options are the classes EfficientNetB0 confuses most with the
             right one. After you answer, the model takes the same four-way test live.
           </p>
-        </div>
+        </PageTitle></div>
         <div className="w-full max-w-xs space-y-1.5">
           <label htmlFor="cmodel" className="label">
             Opponent

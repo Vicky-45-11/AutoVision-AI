@@ -1,4 +1,5 @@
 "use client";
+import { PageTitle } from "@/components/ui/page-title";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -84,13 +85,11 @@ export function Explorer() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-8 sm:px-6">
-      <div>
-        <p className="label">Reference</p>
-        <h1 className="display text-3xl font-medium text-paper">Automotive Explorer</h1>
+      <PageTitle kicker="Reference" lead="Automotive" accent="Explorer">
         <p className="mt-2 max-w-3xl text-sm text-steel-400">
           Side-elevation technical diagram with the approximate location of every component class the models recognise. Select a hotspot for its reference notes, or open it in the studio. Locations vary between vehicles; this layout assumes a front-engine, rear-wheel-drive car so the drivetrain is visible.
         </p>
-      </div>
+      </PageTitle>
 
       <div className="flex flex-wrap gap-1.5">
         <SysButton active={system === "all"} onClick={() => setSystem("all")} color="#e8ebee" label="All systems" />

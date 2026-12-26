@@ -1,4 +1,5 @@
 "use client";
+import { PageTitle } from "@/components/ui/page-title";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, Download, ImageOff, Loader2, Trash2, X } from "lucide-react";
@@ -43,13 +44,11 @@ export function HistoryView() {
   const total = list.data?.total ?? 0;
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-8 sm:px-6">
-      <div>
-        <p className="label">Records</p>
-        <h1 className="display text-3xl font-medium text-paper">Analysis History</h1>
+      <PageTitle kicker="Records" lead="Analysis" accent="History">
         <p className="mt-2 text-sm text-steel-400">
           Saved analyses from the studio and batch runs. Thumbnails and Grad-CAM images exist only when “Keep image thumbnails” was switched on. This local build has no user accounts, so all records on this server are shown.
         </p>
-      </div>
+      </PageTitle>
 
       <div className="flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search component or filename" className="h-9 min-w-60 flex-1 border border-ink-600 bg-ink-900 px-3 text-sm placeholder:text-steel-500" aria-label="Search history" />

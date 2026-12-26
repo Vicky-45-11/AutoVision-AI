@@ -329,8 +329,8 @@ function Section({ id, kicker, title, children }: { id: string; kicker: string; 
   return (
     <section id={id} className="scroll-mt-16 border-b border-ink-700">
       <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:py-24">
-        <p className="label mb-3" data-reveal>{kicker}</p>
-        <h2 className="display mb-10 max-w-3xl text-3xl font-medium leading-tight text-paper sm:text-4xl" data-reveal>
+        <p className="label mb-3 flex items-center gap-2 text-gold-soft/80" data-reveal><span aria-hidden className="h-px w-6 bg-gold/60" />{kicker}</p>
+        <h2 className="display av-platinum mb-10 max-w-3xl text-3xl font-medium leading-tight sm:text-4xl" data-reveal>
           {title}
         </h2>
         {children}

@@ -1,4 +1,5 @@
 "use client";
+import { PageTitle } from "@/components/ui/page-title";
 import { useState } from "react";
 import Link from "next/link";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -20,11 +21,9 @@ export function Dashboard() {
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="label">Operations</p>
-          <h1 className="display text-3xl font-medium text-paper">Analytics Dashboard</h1>
+        <PageTitle kicker="Operations" lead="Analytics" accent="Dashboard">
           <p className="mt-2 text-sm text-steel-400">Computed live from the analysis records in the database. Unsaved analyses are not counted.</p>
-        </div>
+        </PageTitle>
         <div className="flex gap-1">
           {[7, 30, 90].map((n) => (
             <button key={n} onClick={() => setDays(n)} className={cn("border px-3 py-1.5 font-mono text-xs", days === n ? "border-signal text-white" : "border-ink-700 text-steel-400")}>
