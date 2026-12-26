@@ -1,0 +1,7 @@
+{
+  "image_size": 224,
+  "mode": "caffe",
+  "color": "RGB",
+  "resize": "bilinear",
+  "notes": "Input is RGB uint8 resized to image_size x image_size, then transformed per mode."
+}

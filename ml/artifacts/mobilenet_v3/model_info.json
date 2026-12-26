@@ -1,0 +1,16 @@
+{
+  "id": "mobilenet_v3",
+  "display_name": "MobileNetV3-Large",
+  "version": "2026.12.25",
+  "framework": "tensorflow 2.22.1 / keras 3.16.0",
+  "image_size": 224,
+  "preprocessing": "raw_0_255",
+  "gradcam_layer": "activation_19",
+  "params_total": 3044402,
+  "train_seconds": 721.7,
+  "train_images": 7337,
+  "val_images": 919,
+  "epochs_run": 31,
+  "trained_at": "2026-12-25T10:43:17.766880+00:00",
+  "hardware": "CPU (4 vCPU, no GPU)"
+}

@@ -1,0 +1,120 @@
+{
+  "model_id": "ensemble",
+  "members": [
+    "mobilenet_v3",
+    "efficientnet_b0",
+    "resnet50"
+  ],
+  "method": "mean of softmax probabilities",
+  "selection": "highest validation macro F1 among all 2-, 3- and 4-model combinations",
+  "candidates_val": [
+    {
+      "members": [
+        "mobilenet_v3",
+        "efficientnet_b0",
+        "resnet50"
+      ],
+      "val_macro_f1": 0.9638
+    },
+    {
+      "members": [
+        "custom_cnn",
+        "mobilenet_v3",
+        "efficientnet_b0",
+        "resnet50"
+      ],
+      "val_macro_f1": 0.9634
+    },
+    {
+      "members": [
+        "custom_cnn",
+        "mobilenet_v3",
+        "efficientnet_b0"
+      ],
+      "val_macro_f1": 0.9599
+    },
+    {
+      "members": [
+        "mobilenet_v3",
+        "efficientnet_b0"
+      ],
+      "val_macro_f1": 0.9587
+    },
+    {
+      "members": [
+        "custom_cnn",
+        "efficientnet_b0",
+        "resnet50"
+      ],
+      "val_macro_f1": 0.9571
+    },
+    {
+      "members": [
+        "mobilenet_v3",
+        "resnet50"
+      ],
+      "val_macro_f1": 0.9528
+    },
+    {
+      "members": [
+        "efficientnet_b0",
+        "resnet50"
+      ],
+      "val_macro_f1": 0.9527
+    },
+    {
+      "members": [
+        "custom_cnn",
+        "efficientnet_b0"
+      ],
+      "val_macro_f1": 0.9518
+    },
+    {
+      "members": [
+        "custom_cnn",
+        "mobilenet_v3",
+        "resnet50"
+      ],
+      "val_macro_f1": 0.9492
+    },
+    {
+      "members": [
+        "custom_cnn",
+        "mobilenet_v3"
+      ],
+      "val_macro_f1": 0.9418
+    },
+    {
+      "members": [
+        "custom_cnn",
+        "resnet50"
+      ],
+      "val_macro_f1": 0.9233
+    }
+  ],
+  "test_images": 919,
+  "test_accuracy": 0.9608,
+  "top5_accuracy": 0.9967,
+  "macro_precision": 0.9648,
+  "macro_recall": 0.961,
+  "macro_f1": 0.9612,
+  "params_total": 30848185,
+  "model_size_mb": 125.55,
+  "train_seconds": null,
+  "latency": {
+    "median_ms": 198.78,
+    "p95_ms": 221.84,
+    "runs": 40,
+    "batch_size": 1,
+    "device": "CPU (4 vCPU)",
+    "note": "members run one after another"
+  },
+  "selective_prediction": {
+    "min_confidence": 0.55,
+    "min_margin": 0.15,
+    "flagged_uncertain_fraction": 0.0435,
+    "accuracy_on_confident": 0.9795,
+    "accuracy_on_uncertain": 0.55
+  },
+  "evaluated_at": "2026-12-25T13:17:02.630663+00:00"
+}

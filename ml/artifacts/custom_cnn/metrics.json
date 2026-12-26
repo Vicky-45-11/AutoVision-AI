@@ -1,0 +1,27 @@
+{
+  "model_id": "custom_cnn",
+  "test_images": 919,
+  "test_accuracy": 0.7748,
+  "top5_accuracy": 0.9434,
+  "macro_precision": 0.7822,
+  "macro_recall": 0.7749,
+  "macro_f1": 0.7718,
+  "params_total": 1185434,
+  "model_size_mb": 4.85,
+  "train_seconds": 2637.8,
+  "latency": {
+    "median_ms": 7.38,
+    "p95_ms": 9.4,
+    "runs": 40,
+    "batch_size": 1,
+    "device": "CPU (4 vCPU)"
+  },
+  "selective_prediction": {
+    "min_confidence": 0.55,
+    "min_margin": 0.15,
+    "flagged_uncertain_fraction": 0.2492,
+    "accuracy_on_confident": 0.9058,
+    "accuracy_on_uncertain": 0.3799
+  },
+  "evaluated_at": "2026-12-25T12:32:31.864057+00:00"
+}

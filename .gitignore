@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Data and runtime storage
+ml/datasets/raw/
+ml/datasets/processed/train/
+ml/datasets/processed/val/
+ml/datasets/processed/test/
+ml/datasets/processed/manifest.json
+backend/storage/
+*.db
+
+# Model weights (published as release assets; see README > Model artefacts)
+# Trained .keras weights are committed (largest is ResNet50 at 95 MB, under GitHub's 100 MB limit)
+
+# Env
+.env
+.env.local
+
+# Node
+node_modules/
+.next/
+frontend/test-results/
+frontend/playwright-report/
+
+# ONNX exports and the in-browser build (regenerate with ml/training/export_onnx.py and web-demo/build.py)
+ml/artifacts/onnx/
+web-demo/dist/

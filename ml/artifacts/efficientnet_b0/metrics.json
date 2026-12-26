@@ -1,0 +1,27 @@
+{
+  "model_id": "efficientnet_b0",
+  "test_images": 919,
+  "test_accuracy": 0.9576,
+  "top5_accuracy": 0.9956,
+  "macro_precision": 0.9606,
+  "macro_recall": 0.9575,
+  "macro_f1": 0.9573,
+  "params_total": 4113621,
+  "model_size_mb": 17.29,
+  "train_seconds": 1253.9,
+  "latency": {
+    "median_ms": 33.67,
+    "p95_ms": 35.7,
+    "runs": 40,
+    "batch_size": 1,
+    "device": "CPU (4 vCPU)"
+  },
+  "selective_prediction": {
+    "min_confidence": 0.55,
+    "min_margin": 0.15,
+    "flagged_uncertain_fraction": 0.0163,
+    "accuracy_on_confident": 0.9646,
+    "accuracy_on_uncertain": 0.5333
+  },
+  "evaluated_at": "2026-12-25T12:33:18.596731+00:00"
+}

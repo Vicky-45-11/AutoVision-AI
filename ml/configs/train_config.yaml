@@ -1,0 +1,67 @@
+# AutoVision AI training configuration.
+# All paths are relative to the repository root.
+
+seed: 42
+
+dataset:
+  # Raw dataset as extracted from the Kaggle archive (see DATASET_CARD.md).
+  raw_dir: ml/datasets/raw/car parts 50
+  processed_dir: ml/datasets/processed
+  # Near-duplicate detection: perceptual hash Hamming distance at or below this
+  # value puts images in the same group, and a group never spans two splits.
+  phash_max_distance: 4
+  split:
+    train: 0.80
+    val: 0.10
+    test: 0.10
+  min_image_side: 64
+
+training:
+  batch_size: 32
+  class_weighting: true
+  # Phase 1: frozen backbone, classifier head trained on cached features.
+  head:
+    epochs: 40
+    learning_rate: 0.001
+    dropout: 0.3
+    patience: 6
+  # Phase 2: fine-tune the top of the backbone with augmentation.
+  finetune:
+    epochs: 5
+    learning_rate: 0.0001
+    patience: 3
+  augmentation:
+    flip: horizontal
+    rotation: 0.06      # fraction of a full turn
+    zoom: 0.12
+    contrast: 0.15
+    translation: 0.08
+
+models:
+  custom_cnn:
+    display_name: Custom CNN (baseline)
+    image_size: 128
+    preprocessing: scale_0_1
+    epochs: 40
+    learning_rate: 0.001
+    patience: 8
+  mobilenet_v3:
+    display_name: MobileNetV3-Large
+    image_size: 224
+    preprocessing: raw_0_255
+    finetune_from_layer: 150
+  efficientnet_b0:
+    display_name: EfficientNetB0
+    image_size: 224
+    preprocessing: raw_0_255
+    finetune_from_layer: 180
+  resnet50:
+    display_name: ResNet50
+    image_size: 224
+    preprocessing: caffe
+    finetune_from_layer: 143   # conv5 block
+
+inference:
+  # Below these, the API flags a prediction as uncertain.
+  min_confidence: 0.55
+  min_margin: 0.15

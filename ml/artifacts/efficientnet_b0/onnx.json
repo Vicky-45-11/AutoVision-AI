@@ -1,0 +1,15 @@
+{
+  "model_id": "efficientnet_b0",
+  "file": "efficientnet_b0.onnx",
+  "bytes": 16312683,
+  "outputs": [
+    "Identity:0",
+    "Identity_1:0"
+  ],
+  "probs_output": "Identity_1:0",
+  "test_images": 919,
+  "onnx_test_accuracy": 0.9576,
+  "keras_test_accuracy": 0.9576,
+  "top1_agreement_with_keras": 1.0,
+  "max_abs_prob_diff": 8.869171142578125e-05
+}

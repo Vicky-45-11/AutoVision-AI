@@ -1,0 +1,34 @@
+{
+  "default_model": "efficientnet_b0",
+  "models": [
+    {
+      "id": "custom_cnn",
+      "display_name": "Custom CNN (baseline)",
+      "version": "2026.12.25",
+      "test_accuracy": 0.7748,
+      "macro_f1": 0.7718
+    },
+    {
+      "id": "efficientnet_b0",
+      "display_name": "EfficientNetB0",
+      "version": "2026.12.25",
+      "test_accuracy": 0.9576,
+      "macro_f1": 0.9573
+    },
+    {
+      "id": "mobilenet_v3",
+      "display_name": "MobileNetV3-Large",
+      "version": "2026.12.25",
+      "test_accuracy": 0.9369,
+      "macro_f1": 0.936
+    },
+    {
+      "id": "resnet50",
+      "display_name": "ResNet50",
+      "version": "2026.12.25",
+      "test_accuracy": 0.9282,
+      "macro_f1": 0.9289
+    }
+  ],
+  "updated_at": "2026-12-25T12:33:56.402666+00:00"
+}

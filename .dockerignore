@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+frontend
+ml/datasets/raw
+ml/datasets/processed/train
+ml/datasets/processed/val
+ml/datasets/processed/test
+ml/datasets/processed/manifest.json
+backend/storage
+**/__pycache__
+**/.pytest_cache
+.git
+ml/artifacts/onnx
+web-demo

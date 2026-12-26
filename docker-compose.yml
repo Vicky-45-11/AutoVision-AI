@@ -1,0 +1,37 @@
+# Local full stack: API + PostgreSQL + web.
+#   docker compose up --build
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: autovision
+      POSTGRES_PASSWORD: autovision
+      POSTGRES_DB: autovision
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autovision"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment:
+      AUTOVISION_DATABASE_URL: postgresql+psycopg://autovision:autovision@db:5432/autovision
+      AUTOVISION_CORS_ORIGINS: '["http://localhost:3000"]'
+      AUTOVISION_PRELOAD_MODELS: '["efficientnet_b0"]'
+    ports: ["8000:8000"]
+    volumes: [apidata:/data]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  apidata:

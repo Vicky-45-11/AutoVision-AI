@@ -1,0 +1,27 @@
+{
+  "model_id": "resnet50",
+  "test_images": 919,
+  "test_accuracy": 0.9282,
+  "top5_accuracy": 0.988,
+  "macro_precision": 0.9372,
+  "macro_recall": 0.9293,
+  "macro_f1": 0.9289,
+  "params_total": 23690162,
+  "model_size_mb": 95.41,
+  "train_seconds": 1974.4,
+  "latency": {
+    "median_ms": 68.76,
+    "p95_ms": 82.95,
+    "runs": 40,
+    "batch_size": 1,
+    "device": "CPU (4 vCPU)"
+  },
+  "selective_prediction": {
+    "min_confidence": 0.55,
+    "min_margin": 0.15,
+    "flagged_uncertain_fraction": 0.0468,
+    "accuracy_on_confident": 0.9498,
+    "accuracy_on_uncertain": 0.4884
+  },
+  "evaluated_at": "2026-12-25T12:33:56.398847+00:00"
+}

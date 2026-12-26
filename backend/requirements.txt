@@ -1,0 +1,13 @@
+# Inference API runtime (pinned versions verified together on Python 3.13)
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-multipart==0.0.37
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.2
+tensorflow-cpu==2.22.1
+keras==3.16.0
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+pillow==13.0.0

@@ -1,0 +1,16 @@
+{
+  "id": "efficientnet_b0",
+  "display_name": "EfficientNetB0",
+  "version": "2026.12.25",
+  "framework": "tensorflow 2.22.1 / keras 3.16.0",
+  "image_size": 224,
+  "preprocessing": "raw_0_255",
+  "gradcam_layer": "top_activation",
+  "params_total": 4113621,
+  "train_seconds": 1253.9,
+  "train_images": 7337,
+  "val_images": 919,
+  "epochs_run": 31,
+  "trained_at": "2026-12-25T11:04:45.829789+00:00",
+  "hardware": "CPU (4 vCPU, no GPU)"
+}

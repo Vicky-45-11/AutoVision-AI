@@ -1,0 +1,16 @@
+{
+  "id": "custom_cnn",
+  "display_name": "Custom CNN (baseline)",
+  "version": "2026.12.25",
+  "framework": "tensorflow 2.22.1 / keras 3.16.0",
+  "image_size": 128,
+  "preprocessing": "scale_0_1",
+  "gradcam_layer": "last_relu",
+  "params_total": 1185434,
+  "train_seconds": 2637.8,
+  "train_images": 7337,
+  "val_images": 919,
+  "epochs_run": 40,
+  "trained_at": "2026-12-25T12:31:39.887572+00:00",
+  "hardware": "CPU (4 vCPU, no GPU)"
+}

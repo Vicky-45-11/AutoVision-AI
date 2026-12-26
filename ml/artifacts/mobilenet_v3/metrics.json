@@ -1,0 +1,27 @@
+{
+  "model_id": "mobilenet_v3",
+  "test_images": 919,
+  "test_accuracy": 0.9369,
+  "top5_accuracy": 0.9935,
+  "macro_precision": 0.9414,
+  "macro_recall": 0.9362,
+  "macro_f1": 0.936,
+  "params_total": 3044402,
+  "model_size_mb": 12.85,
+  "train_seconds": 721.7,
+  "latency": {
+    "median_ms": 26.31,
+    "p95_ms": 29.82,
+    "runs": 40,
+    "batch_size": 1,
+    "device": "CPU (4 vCPU)"
+  },
+  "selective_prediction": {
+    "min_confidence": 0.55,
+    "min_margin": 0.15,
+    "flagged_uncertain_fraction": 0.0196,
+    "accuracy_on_confident": 0.9489,
+    "accuracy_on_uncertain": 0.3333
+  },
+  "evaluated_at": "2026-12-25T12:32:48.206029+00:00"
+}

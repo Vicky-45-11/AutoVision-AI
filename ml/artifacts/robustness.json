@@ -1,0 +1,111 @@
+{
+  "models": {
+    "custom_cnn": {
+      "clean": 0.7748,
+      "blur": 0.2448,
+      "noise": 0.4723,
+      "dark": 0.6616,
+      "bright": 0.482,
+      "contrast": 0.6605,
+      "rotate": 0.4527,
+      "occlude": 0.5626,
+      "jpeg": 0.7661,
+      "pixelate": 0.7573,
+      "mirror": 0.7758
+    },
+    "mobilenet_v3": {
+      "clean": 0.9369,
+      "blur": 0.7802,
+      "noise": 0.7704,
+      "dark": 0.9347,
+      "bright": 0.8575,
+      "contrast": 0.9293,
+      "rotate": 0.6366,
+      "occlude": 0.8215,
+      "jpeg": 0.9325,
+      "pixelate": 0.7378,
+      "mirror": 0.9412
+    },
+    "efficientnet_b0": {
+      "clean": 0.9576,
+      "blur": 0.7595,
+      "noise": 0.8433,
+      "dark": 0.9554,
+      "bright": 0.8879,
+      "contrast": 0.9478,
+      "rotate": 0.8063,
+      "occlude": 0.8694,
+      "jpeg": 0.9434,
+      "pixelate": 0.6953,
+      "mirror": 0.9608
+    },
+    "resnet50": {
+      "clean": 0.9282,
+      "blur": 0.7312,
+      "noise": 0.704,
+      "dark": 0.9195,
+      "bright": 0.802,
+      "contrast": 0.9075,
+      "rotate": 0.7051,
+      "occlude": 0.79,
+      "jpeg": 0.9195,
+      "pixelate": 0.5734,
+      "mirror": 0.9206
+    }
+  },
+  "severity": 0.5,
+  "test_split": "held-out test split",
+  "corruptions": [
+    {
+      "id": "blur",
+      "label": "Motion / focus blur",
+      "description": "Gaussian blur, radius 0.5 to 6 px"
+    },
+    {
+      "id": "noise",
+      "label": "Sensor noise",
+      "description": "Gaussian noise, sigma 6 to 70 levels"
+    },
+    {
+      "id": "dark",
+      "label": "Low light",
+      "description": "Brightness scaled down by up to 85%"
+    },
+    {
+      "id": "bright",
+      "label": "Overexposure",
+      "description": "Up to +180 added to every channel"
+    },
+    {
+      "id": "contrast",
+      "label": "Low contrast",
+      "description": "Contrast reduced by up to 85%"
+    },
+    {
+      "id": "rotate",
+      "label": "Rotation",
+      "description": "Rotated 10 to 90 degrees, black corners"
+    },
+    {
+      "id": "occlude",
+      "label": "Occlusion",
+      "description": "Grey square covering 2% to 36% of the image"
+    },
+    {
+      "id": "jpeg",
+      "label": "JPEG compression",
+      "description": "Re-encoded at quality 40 down to 3"
+    },
+    {
+      "id": "pixelate",
+      "label": "Low resolution",
+      "description": "Downsampled to 50% .. 6% of the side"
+    },
+    {
+      "id": "mirror",
+      "label": "Mirror",
+      "description": "Horizontal flip (severity ignored)"
+    }
+  ],
+  "evaluated_at": "2026-12-25T13:31:11.173624+00:00"
+}

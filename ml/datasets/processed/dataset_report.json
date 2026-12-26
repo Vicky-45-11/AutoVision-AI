@@ -1,0 +1,388 @@
+{
+  "source": "Kaggle: gpiosenka/car-parts-40-classes ('50 Types of Car Parts')",
+  "license": "Apache 2.0 (as listed on Kaggle)",
+  "files_found": 9239,
+  "files_valid": 9239,
+  "files_rejected": [],
+  "exact_duplicates": 0,
+  "near_duplicate_pairs": 65,
+  "phash_max_distance": 4,
+  "cross_class_near_duplicate_pairs": [
+    [
+      "train/BRAKE ROTOR/172.jpg",
+      "train/PRESSURE PLATE/146.jpg"
+    ],
+    [
+      "train/LEAF SPRING/002.jpg",
+      "valid/CAMSHAFT/3.jpg"
+    ]
+  ],
+  "ambiguous_groups_dropped": 2,
+  "images_after_dedup": 9175,
+  "num_classes": 50,
+  "classes": [
+    {
+      "id": "air_compressor",
+      "label": "Air Compressor"
+    },
+    {
+      "id": "alternator",
+      "label": "Alternator"
+    },
+    {
+      "id": "battery",
+      "label": "Battery"
+    },
+    {
+      "id": "brake_caliper",
+      "label": "Brake Caliper"
+    },
+    {
+      "id": "brake_pad",
+      "label": "Brake Pad"
+    },
+    {
+      "id": "brake_rotor",
+      "label": "Brake Rotor"
+    },
+    {
+      "id": "camshaft",
+      "label": "Camshaft"
+    },
+    {
+      "id": "carburetor",
+      "label": "Carburetor"
+    },
+    {
+      "id": "clutch_plate",
+      "label": "Clutch Plate"
+    },
+    {
+      "id": "coil_spring",
+      "label": "Coil Spring"
+    },
+    {
+      "id": "crankshaft",
+      "label": "Crankshaft"
+    },
+    {
+      "id": "cylinder_head",
+      "label": "Cylinder Head"
+    },
+    {
+      "id": "distributor",
+      "label": "Distributor"
+    },
+    {
+      "id": "engine_block",
+      "label": "Engine Block"
+    },
+    {
+      "id": "engine_valve",
+      "label": "Engine Valve"
+    },
+    {
+      "id": "fuel_injector",
+      "label": "Fuel Injector"
+    },
+    {
+      "id": "fuse_box",
+      "label": "Fuse Box"
+    },
+    {
+      "id": "gas_cap",
+      "label": "Gas Cap"
+    },
+    {
+      "id": "headlights",
+      "label": "Headlights"
+    },
+    {
+      "id": "idler_arm",
+      "label": "Idler Arm"
+    },
+    {
+      "id": "ignition_coil",
+      "label": "Ignition Coil"
+    },
+    {
+      "id": "instrument_cluster",
+      "label": "Instrument Cluster"
+    },
+    {
+      "id": "leaf_spring",
+      "label": "Leaf Spring"
+    },
+    {
+      "id": "lower_control_arm",
+      "label": "Lower Control Arm"
+    },
+    {
+      "id": "muffler",
+      "label": "Muffler"
+    },
+    {
+      "id": "oil_filter",
+      "label": "Oil Filter"
+    },
+    {
+      "id": "oil_pan",
+      "label": "Oil Pan"
+    },
+    {
+      "id": "oil_pressure_sensor",
+      "label": "Oil Pressure Sensor"
+    },
+    {
+      "id": "overflow_tank",
+      "label": "Overflow Tank"
+    },
+    {
+      "id": "oxygen_sensor",
+      "label": "Oxygen Sensor"
+    },
+    {
+      "id": "piston",
+      "label": "Piston"
+    },
+    {
+      "id": "pressure_plate",
+      "label": "Pressure Plate"
+    },
+    {
+      "id": "radiator",
+      "label": "Radiator"
+    },
+    {
+      "id": "radiator_fan",
+      "label": "Radiator Fan"
+    },
+    {
+      "id": "radiator_hose",
+      "label": "Radiator Hose"
+    },
+    {
+      "id": "radio",
+      "label": "Radio"
+    },
+    {
+      "id": "rim",
+      "label": "Rim"
+    },
+    {
+      "id": "shift_knob",
+      "label": "Shift Knob"
+    },
+    {
+      "id": "side_mirror",
+      "label": "Side Mirror"
+    },
+    {
+      "id": "spark_plug",
+      "label": "Spark Plug"
+    },
+    {
+      "id": "spoiler",
+      "label": "Spoiler"
+    },
+    {
+      "id": "starter",
+      "label": "Starter"
+    },
+    {
+      "id": "taillights",
+      "label": "Taillights"
+    },
+    {
+      "id": "thermostat",
+      "label": "Thermostat"
+    },
+    {
+      "id": "torque_converter",
+      "label": "Torque Converter"
+    },
+    {
+      "id": "transmission",
+      "label": "Transmission"
+    },
+    {
+      "id": "vacuum_brake_booster",
+      "label": "Vacuum Brake Booster"
+    },
+    {
+      "id": "valve_lifter",
+      "label": "Valve Lifter"
+    },
+    {
+      "id": "water_pump",
+      "label": "Water Pump"
+    },
+    {
+      "id": "window_regulator",
+      "label": "Window Regulator"
+    }
+  ],
+  "split_counts": {
+    "train": {
+      "air_compressor": 155,
+      "alternator": 157,
+      "battery": 149,
+      "brake_caliper": 147,
+      "brake_pad": 157,
+      "brake_rotor": 148,
+      "camshaft": 130,
+      "carburetor": 160,
+      "clutch_plate": 149,
+      "coil_spring": 133,
+      "crankshaft": 150,
+      "cylinder_head": 154,
+      "distributor": 126,
+      "engine_block": 155,
+      "engine_valve": 140,
+      "fuel_injector": 157,
+      "fuse_box": 140,
+      "gas_cap": 156,
+      "headlights": 133,
+      "idler_arm": 165,
+      "ignition_coil": 168,
+      "instrument_cluster": 151,
+      "leaf_spring": 95,
+      "lower_control_arm": 142,
+      "muffler": 127,
+      "oil_filter": 142,
+      "oil_pan": 157,
+      "oil_pressure_sensor": 157,
+      "overflow_tank": 159,
+      "oxygen_sensor": 154,
+      "piston": 99,
+      "pressure_plate": 152,
+      "radiator": 143,
+      "radiator_fan": 135,
+      "radiator_hose": 148,
+      "radio": 158,
+      "rim": 151,
+      "shift_knob": 159,
+      "side_mirror": 156,
+      "spark_plug": 132,
+      "spoiler": 153,
+      "starter": 163,
+      "taillights": 137,
+      "thermostat": 149,
+      "torque_converter": 156,
+      "transmission": 135,
+      "vacuum_brake_booster": 150,
+      "valve_lifter": 148,
+      "water_pump": 149,
+      "window_regulator": 151
+    },
+    "val": {
+      "air_compressor": 20,
+      "alternator": 20,
+      "battery": 18,
+      "brake_caliper": 18,
+      "brake_pad": 20,
+      "brake_rotor": 18,
+      "camshaft": 16,
+      "carburetor": 20,
+      "clutch_plate": 19,
+      "coil_spring": 16,
+      "crankshaft": 19,
+      "cylinder_head": 19,
+      "distributor": 16,
+      "engine_block": 19,
+      "engine_valve": 18,
+      "fuel_injector": 20,
+      "fuse_box": 18,
+      "gas_cap": 20,
+      "headlights": 17,
+      "idler_arm": 21,
+      "ignition_coil": 21,
+      "instrument_cluster": 19,
+      "leaf_spring": 12,
+      "lower_control_arm": 18,
+      "muffler": 16,
+      "oil_filter": 18,
+      "oil_pan": 20,
+      "oil_pressure_sensor": 20,
+      "overflow_tank": 20,
+      "oxygen_sensor": 19,
+      "piston": 12,
+      "pressure_plate": 19,
+      "radiator": 18,
+      "radiator_fan": 17,
+      "radiator_hose": 18,
+      "radio": 20,
+      "rim": 19,
+      "shift_knob": 20,
+      "side_mirror": 20,
+      "spark_plug": 16,
+      "spoiler": 19,
+      "starter": 20,
+      "taillights": 17,
+      "thermostat": 18,
+      "torque_converter": 20,
+      "transmission": 17,
+      "vacuum_brake_booster": 19,
+      "valve_lifter": 18,
+      "water_pump": 18,
+      "window_regulator": 19
+    },
+    "test": {
+      "air_compressor": 20,
+      "alternator": 20,
+      "battery": 18,
+      "brake_caliper": 18,
+      "brake_pad": 20,
+      "brake_rotor": 18,
+      "camshaft": 16,
+      "carburetor": 20,
+      "clutch_plate": 19,
+      "coil_spring": 16,
+      "crankshaft": 19,
+      "cylinder_head": 19,
+      "distributor": 16,
+      "engine_block": 19,
+      "engine_valve": 18,
+      "fuel_injector": 20,
+      "fuse_box": 18,
+      "gas_cap": 20,
+      "headlights": 17,
+      "idler_arm": 21,
+      "ignition_coil": 21,
+      "instrument_cluster": 19,
+      "leaf_spring": 12,
+      "lower_control_arm": 18,
+      "muffler": 16,
+      "oil_filter": 18,
+      "oil_pan": 20,
+      "oil_pressure_sensor": 20,
+      "overflow_tank": 20,
+      "oxygen_sensor": 19,
+      "piston": 12,
+      "pressure_plate": 19,
+      "radiator": 18,
+      "radiator_fan": 17,
+      "radiator_hose": 18,
+      "radio": 20,
+      "rim": 19,
+      "shift_knob": 20,
+      "side_mirror": 20,
+      "spark_plug": 16,
+      "spoiler": 19,
+      "starter": 20,
+      "taillights": 17,
+      "thermostat": 18,
+      "torque_converter": 20,
+      "transmission": 17,
+      "vacuum_brake_booster": 19,
+      "valve_lifter": 18,
+      "water_pump": 18,
+      "window_regulator": 19
+    }
+  },
+  "split_totals": {
+    "train": 7337,
+    "val": 919,
+    "test": 919
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "resnet50",
+  "display_name": "ResNet50",
+  "version": "2026.12.25",
+  "framework": "tensorflow 2.22.1 / keras 3.16.0",
+  "image_size": 224,
+  "preprocessing": "caffe",
+  "gradcam_layer": "conv5_block3_out",
+  "params_total": 23690162,
+  "train_seconds": 1974.4,
+  "train_images": 7337,
+  "val_images": 919,
+  "epochs_run": 19,
+  "trained_at": "2026-12-25T11:46:32.902241+00:00",
+  "hardware": "CPU (4 vCPU, no GPU)"
+}

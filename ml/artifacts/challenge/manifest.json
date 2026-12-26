@@ -1,0 +1,3681 @@
+{
+  "split": "test",
+  "items": [
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 0,
+      "class_id": "air_compressor"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 1,
+      "class_id": "alternator"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 2,
+      "class_id": "battery"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 3,
+      "class_id": "brake_caliper"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 4,
+      "class_id": "brake_pad"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 5,
+      "class_id": "brake_rotor"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 6,
+      "class_id": "camshaft"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 7,
+      "class_id": "carburetor"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 8,
+      "class_id": "clutch_plate"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 9,
+      "class_id": "coil_spring"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 10,
+      "class_id": "crankshaft"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 11,
+      "class_id": "cylinder_head"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 12,
+      "class_id": "distributor"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 13,
+      "class_id": "engine_block"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 14,
+      "class_id": "engine_valve"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 15,
+      "class_id": "fuel_injector"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 16,
+      "class_id": "fuse_box"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 17,
+      "class_id": "gas_cap"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 18,
+      "class_id": "headlights"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 19,
+      "class_id": "idler_arm"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 20,
+      "class_id": "ignition_coil"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 21,
+      "class_id": "instrument_cluster"
+    },
+    {
+      "class_index": 22,
+      "class_id": "leaf_spring"
+    },
+    {
+      "class_index": 22,
+      "class_id": "leaf_spring"
+    },
+    {
+      "class_index": 22,
+      "class_id": "leaf_spring"
+    },
+    {
+      "class_index": 22,
+      "class_id": "leaf_spring"
+    },
+    {
+      "class_index": 22,
+      "class_id": "leaf_spring"
+    },
+    {
+      "class_index": 22,
+      "class_id": "leaf_spring"
+    },
+    {
+      "class_index": 22,
+      "class_id": "leaf_spring"
+    },
+    {
+      "class_index": 22,
+      "class_id": "leaf_spring"
+    },
+    {
+      "class_index": 22,
+      "class_id": "leaf_spring"
+    },
+    {
+      "class_index": 22,
+      "class_id": "leaf_spring"
+    },
+    {
+      "class_index": 22,
+      "class_id": "leaf_spring"
+    },
+    {
+      "class_index": 22,
+      "class_id": "leaf_spring"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 23,
+      "class_id": "lower_control_arm"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 24,
+      "class_id": "muffler"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 25,
+      "class_id": "oil_filter"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 26,
+      "class_id": "oil_pan"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 27,
+      "class_id": "oil_pressure_sensor"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 28,
+      "class_id": "overflow_tank"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 29,
+      "class_id": "oxygen_sensor"
+    },
+    {
+      "class_index": 30,
+      "class_id": "piston"
+    },
+    {
+      "class_index": 30,
+      "class_id": "piston"
+    },
+    {
+      "class_index": 30,
+      "class_id": "piston"
+    },
+    {
+      "class_index": 30,
+      "class_id": "piston"
+    },
+    {
+      "class_index": 30,
+      "class_id": "piston"
+    },
+    {
+      "class_index": 30,
+      "class_id": "piston"
+    },
+    {
+      "class_index": 30,
+      "class_id": "piston"
+    },
+    {
+      "class_index": 30,
+      "class_id": "piston"
+    },
+    {
+      "class_index": 30,
+      "class_id": "piston"
+    },
+    {
+      "class_index": 30,
+      "class_id": "piston"
+    },
+    {
+      "class_index": 30,
+      "class_id": "piston"
+    },
+    {
+      "class_index": 30,
+      "class_id": "piston"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 31,
+      "class_id": "pressure_plate"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 32,
+      "class_id": "radiator"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 33,
+      "class_id": "radiator_fan"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 34,
+      "class_id": "radiator_hose"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 35,
+      "class_id": "radio"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 36,
+      "class_id": "rim"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 37,
+      "class_id": "shift_knob"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 38,
+      "class_id": "side_mirror"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 39,
+      "class_id": "spark_plug"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 40,
+      "class_id": "spoiler"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 41,
+      "class_id": "starter"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 42,
+      "class_id": "taillights"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 43,
+      "class_id": "thermostat"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 44,
+      "class_id": "torque_converter"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 45,
+      "class_id": "transmission"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 46,
+      "class_id": "vacuum_brake_booster"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 47,
+      "class_id": "valve_lifter"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 48,
+      "class_id": "water_pump"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    },
+    {
+      "class_index": 49,
+      "class_id": "window_regulator"
+    }
+  ]
+}
