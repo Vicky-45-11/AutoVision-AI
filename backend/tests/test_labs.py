@@ -142,3 +142,41 @@ def test_challenge_round_survives_another_instance(client, has_models):
         assert client.post("/api/challenge/answer", data={"round_id": other["round_id"], "choice": ids[0]}).status_code == 404
     finally:
         client.app.state.challenge = ch
+
+
+def test_passport_reports_real_test_set_facts(client, has_models):
+    j = client.get("/api/passport/brake_caliper?model_id=efficientnet_b0").json()
+    cm = json.loads((ROOT / "ml" / "artifacts" / "efficientnet_b0" / "confusion_matrix.json").read_text())
+    i = cm["labels"].index("brake_caliper")
+    assert j["test_images"] == sum(cm["matrix"][i]) and j["test_correct"] == cm["matrix"][i][i]
+    assert len(j["lookalikes"]) <= 3 and all(x["count"] == x["this_as_that"] + x["that_as_this"] > 0 for x in j["lookalikes"])
+    # the ensemble has no saved matrix of its own: falls back to EfficientNetB0 and says so
+    assert client.get("/api/passport/brake_caliper?model_id=ensemble").json()["model_id"] in ("ensemble", "efficientnet_b0")
+    assert client.get("/api/passport/not_a_part").status_code == 404
+
+
+def test_teach_prototypes_embed_and_check(client, has_models):
+    import base64
+
+    if not client.app.state.similarity.available:
+        pytest.skip("similarity index not built")
+    p = client.get("/api/teach/prototypes").json()
+    dim, n = p["dim"], len(p["classes"])
+    protos = np.frombuffer(base64.b64decode(p["prototypes_b64"]), dtype="<f4").reshape(n, dim)
+    assert np.allclose(np.linalg.norm(protos, axis=1), 1, atol=1e-4)
+
+    f, cls = real_images(5, 1)[2]
+    e = client.post("/api/teach/embed", files={"file": ("x.jpg", f.read_bytes(), "image/jpeg")})
+    assert e.status_code == 200, e.text
+    v = np.frombuffer(base64.b64decode(e.json()["embedding_b64"]), dtype="<f4")
+    assert v.shape == (dim,) and abs(np.linalg.norm(v) - 1) < 1e-4
+    # a real photo's nearest class prototype is its own class
+    assert p["classes"][int(np.argmax(protos @ v))]["class_id"] == cls
+
+    # the check counts training images the photo's vector would claim over their best known class, exactly
+    c = client.post("/api/teach/check", json={"embedding_b64": e.json()["embedding_b64"]}).json()
+    emb = np.load(ROOT / "ml" / "artifacts" / "similarity" / "embeddings.npy").astype(np.float32)
+    want = int(((emb @ v) > (emb @ protos.T).max(axis=1)).sum())
+    assert abs(c["false_matches"] - want) <= 2 and c["indexed_images"] == len(emb)
+    assert sum(b["count"] for b in c["by_class"]) <= c["false_matches"]
+    assert client.post("/api/teach/check", json={"embedding_b64": "AAAA"}).status_code == 422

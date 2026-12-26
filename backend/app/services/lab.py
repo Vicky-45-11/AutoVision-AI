@@ -80,19 +80,48 @@ class SimilarityIndex:
                     self._emb = np.load(self.dir / "embeddings.npy").astype(np.float32)
         return self._emb, self._meta
 
-    def search(self, entry, rgb: np.ndarray, k: int, label_of) -> dict:
+    def embed(self, entry, rgb: np.ndarray) -> np.ndarray:
+        """L2-normalised global-average-pool features of EfficientNetB0, the same space as the index."""
         import tensorflow as tf
 
-        emb, meta = self._load()
-        grad_model, _ = entry.grad_model()
-        size = entry.preprocessing["image_size"]
         from app.services.preprocessing import to_model_input
 
-        t = time.perf_counter()
-        x = to_model_input(resize_rgb(rgb, size), entry.preprocessing["mode"])
+        grad_model, _ = entry.grad_model()
+        x = to_model_input(resize_rgb(rgb, entry.preprocessing["image_size"]), entry.preprocessing["mode"])
         _, pooled = grad_model(tf.constant(x), training=False)
-        q = pooled.numpy()[0]
-        q = q / (np.linalg.norm(q) + 1e-12)
+        q = pooled.numpy()[0].astype(np.float32)
+        return q / (np.linalg.norm(q) + 1e-12)
+
+    @lru_cache(maxsize=1)
+    def prototypes(self) -> tuple[list[str], np.ndarray, np.ndarray]:
+        """Mean training embedding per class (re-normalised), and each indexed image's best match among them."""
+        emb, meta = self._load()
+        ids = np.array([it["class_id"] for it in meta["items"]])
+        classes = sorted(set(ids.tolist()), key=lambda c: next(it["class_index"] for it in meta["items"] if it["class_id"] == c))
+        protos = np.stack([emb[ids == c].mean(axis=0) for c in classes]).astype(np.float32)
+        protos /= np.linalg.norm(protos, axis=1, keepdims=True) + 1e-12
+        best_known = (emb @ protos.T).max(axis=1)
+        return classes, protos, best_known
+
+    def false_matches(self, proto: np.ndarray, label_of) -> dict:
+        """How many indexed training images (none of which are the new part) the custom prototype would steal."""
+        emb, meta = self._load()
+        _, _, best_known = self.prototypes()
+        p = proto.astype(np.float32)
+        p /= np.linalg.norm(p) + 1e-12
+        hit = (emb @ p) > best_known
+        counts: dict[str, int] = {}
+        for i in np.flatnonzero(hit):
+            c = meta["items"][int(i)]["class_id"]
+            counts[c] = counts.get(c, 0) + 1
+        worst = sorted(counts.items(), key=lambda kv: -kv[1])[:5]
+        return {"indexed_images": int(len(emb)), "false_matches": int(hit.sum()), "rate": round(float(hit.mean()), 6),
+                "by_class": [{"class_id": c, "label": label_of(c, c), "count": n} for c, n in worst]}
+
+    def search(self, entry, rgb: np.ndarray, k: int, label_of) -> dict:
+        emb, meta = self._load()
+        t = time.perf_counter()
+        q = self.embed(entry, rgb)
         sims = emb @ q
         top = np.argsort(-sims)[:k]
         items = []
@@ -112,6 +141,27 @@ class SimilarityIndex:
 
 
 # ------------------------------------------------------------------ challenge
+def passport(artifacts: Path, model_id: str, class_id: str, label_of) -> dict | None:
+    """Test-set facts for one class from a model's saved evaluation: its per-class scores and the classes it is
+    most often mixed up with (both directions of the confusion matrix)."""
+    d = artifacts / model_id
+    cm, rep = _read(d / "confusion_matrix.json"), _read(d / "classification_report.json")
+    if not cm or class_id not in cm["labels"]:
+        return None
+    i = cm["labels"].index(class_id)
+    m = np.array(cm["matrix"], dtype=int)
+    as_other, from_other = m[i].copy(), m[:, i].copy()  # true class -> predicted other; other -> predicted this
+    as_other[i] = from_other[i] = 0
+    both = as_other + from_other
+    looks = [{"class_id": cm["labels"][j], "label": label_of(cm["labels"][j], cm["labels"][j]), "count": int(both[j]),
+              "this_as_that": int(as_other[j]), "that_as_this": int(from_other[j])} for j in np.argsort(-both)[:3] if both[j] > 0]
+    r = (rep or {}).get(class_id) or {}
+    support = int(m[i].sum())
+    return {"model_id": model_id, "class_id": class_id, "label": label_of(class_id, class_id), "test_images": support,
+            "test_correct": int(m[i, i]), "precision": r.get("precision"), "recall": r.get("recall"), "f1": r.get("f1-score"),
+            "lookalikes": looks, "total_test_images": int(m.sum())}
+
+
 class Challenge:
     """Each round is a sealed token: the image index, the four options and the start time, encrypted and signed.
 

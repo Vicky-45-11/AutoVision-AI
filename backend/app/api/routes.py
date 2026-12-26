@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
+import time
 import re
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -9,7 +11,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from pydantic import BaseModel, Field
+import numpy as np
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -434,6 +438,65 @@ def similar_thumb(i: int, index: Annotated[lab.SimilarityIndex, Depends(similari
     if not p:
         raise HTTPException(404, "No such image.")
     return FileResponse(p, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@router.get("/api/passport/{class_id}", tags=["labs"])
+def part_passport(class_id: str, reg: RegistryDep, model_id: str | None = None):
+    mid = model_id if model_id in reg.entries else ("efficientnet_b0" if "efficientnet_b0" in reg.entries else None)
+    res = lab.passport(reg.artifacts_dir, mid, class_id, display_label) if mid and re.fullmatch(r"[a-z0-9_]{1,64}", class_id) else None
+    if res is None and mid != "efficientnet_b0" and "efficientnet_b0" in reg.entries:  # e.g. the ensemble has no saved matrix
+        res = lab.passport(reg.artifacts_dir, "efficientnet_b0", class_id, display_label)
+    if res is None:
+        raise HTTPException(404, "No test-set evaluation for this class.")
+    return res
+
+
+def _teach_ready(reg, index: lab.SimilarityIndex):
+    if not index.available or "efficientnet_b0" not in reg.entries:
+        raise HTTPException(503, "The feature index has not been built. Run python -m ml.explainability.similarity_index.")
+
+
+def _b64_vec(v: np.ndarray) -> str:
+    return base64.b64encode(np.ascontiguousarray(v, dtype="<f4").tobytes()).decode("ascii")
+
+
+class TeachCheck(BaseModel):
+    embedding_b64: str = Field(..., max_length=20000)
+
+
+@router.get("/api/teach/prototypes", tags=["labs"])
+def teach_prototypes(reg: RegistryDep, index: Annotated[lab.SimilarityIndex, Depends(similarity)]):
+    """Per-class mean EfficientNetB0 feature of the training split, for the in-browser nearest-prototype demo."""
+    _teach_ready(reg, index)
+    classes, protos, _ = index.prototypes()
+    return JSONResponse({"model": "efficientnet_b0", "layer": "gap", "split": "train", "dim": int(protos.shape[1]),
+                         "classes": [{"class_id": c, "label": display_label(c, c)} for c in classes],
+                         "prototypes_b64": _b64_vec(protos)}, headers={"Cache-Control": "public, max-age=3600"})
+
+
+@router.post("/api/teach/embed", tags=["labs"])
+async def teach_embed(settings: SettingsDep, reg: RegistryDep, index: Annotated[lab.SimilarityIndex, Depends(similarity)],
+                      file: UploadFile = File(...)):
+    """Feature vector of one photo. The photo is not stored."""
+    _teach_ready(reg, index)
+    img = _decoded(settings, await _read_upload(file, settings), file.content_type)
+    t = time.perf_counter()
+    v = await _timed(run_in_threadpool(index.embed, reg.entries["efficientnet_b0"], img.rgb), settings)
+    return {"dim": int(v.shape[0]), "embedding_b64": _b64_vec(v), "ms": round((time.perf_counter() - t) * 1000, 2)}
+
+
+@router.post("/api/teach/check", tags=["labs"])
+def teach_check(body: TeachCheck, reg: RegistryDep, index: Annotated[lab.SimilarityIndex, Depends(similarity)]):
+    """Counts training images of the 50 known parts that the custom prototype would wrongly claim."""
+    _teach_ready(reg, index)
+    try:
+        v = np.frombuffer(base64.b64decode(body.embedding_b64, validate=True), dtype="<f4")
+    except ValueError:
+        raise HTTPException(422, "embedding_b64 is not valid base64.") from None
+    _, protos, _ = index.prototypes()
+    if v.shape[0] != protos.shape[1] or not np.isfinite(v).all() or not np.linalg.norm(v):
+        raise HTTPException(422, f"Expected a non-zero vector of {protos.shape[1]} float32 values.")
+    return index.false_matches(v, display_label)
 
 
 @router.post("/api/challenge/round", tags=["labs"])

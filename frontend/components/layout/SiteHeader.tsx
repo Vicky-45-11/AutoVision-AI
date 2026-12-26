@@ -13,6 +13,7 @@ const NAV = [
   { href: "/studio", label: "Vision Studio" },
   { href: "/robustness", label: "Robustness" },
   { href: "/challenge", label: "Human vs AI" },
+  { href: "/teach", label: "Teach" },
   { href: "/models", label: "Models" },
   { href: "/explorer", label: "Explorer" },
   { href: "/batch", label: "Batch" },

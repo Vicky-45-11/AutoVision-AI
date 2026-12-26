@@ -24,6 +24,7 @@ import { CarLocator } from "./CarLocator";
 import { StageList, initialStages, type StageKey, type StageState } from "./StageList";
 import { GradCamViewer, type CamView } from "./GradCamViewer";
 import { ComponentInfo } from "./ComponentInfo";
+import { PartPassport } from "./PartPassport";
 import { CompareTable } from "./CompareTable";
 import { ScanHud } from "./ScanHud";
 import { renderResultCard } from "@/lib/resultCard";
@@ -494,6 +495,10 @@ export function Studio() {
                     )}
                   </div>
                 </div>
+              </Panel>
+
+              <Panel label="Part passport" right={<span className="font-mono text-[11px] text-steel-500">facts + test-set record</span>}>
+                <PartPassport result={result} component={component} photoUrl={analysedUrl} canShare={canShare} />
               </Panel>
 
               {compare && (

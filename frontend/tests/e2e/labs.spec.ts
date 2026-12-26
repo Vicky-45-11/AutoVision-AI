@@ -55,3 +55,31 @@ test("ensemble is selectable and reported with its own metrics", async ({ page }
   await page.goto("/models");
   await expect(page.getByRole("cell", { name: /Ensemble \(/ })).toBeVisible();
 });
+
+test("studio shows a part passport with the model's real test-set record", async ({ page }) => {
+  await page.goto("/studio");
+  await page.locator('input[type="file"]').first().setInputFiles(SAMPLE);
+  await page.getByRole("button", { name: /Analyse component/ }).click();
+  const pp = page.getByTestId("part-passport");
+  await expect(pp).toContainText("Brake Caliper");
+  await expect(page.getByTestId("passport-record")).toContainText(/\d+\/\d+ held-out test photos right/);
+  const [dl] = await Promise.all([page.waitForEvent("download"), pp.getByRole("button", { name: /Download passport/ }).click()]);
+  expect(dl.suggestedFilename()).toMatch(/^autovision-passport-brake_caliper-AV-/);
+});
+
+test("teach lab learns a part from photos, self-tests it and matches a new photo", async ({ page }) => {
+  const dir = path.resolve(__dirname, "../../public/samples");
+  const photos = ["spark_plug.jpg", "brake_caliper.jpg", "alternator.jpg"].map((f) => path.join(dir, f));
+  await page.goto("/teach");
+  await page.getByLabel("Name of the new part").fill("Test part");
+  await page.getByTestId("teach-files").setInputFiles(photos);
+  await expect(page.getByTestId("teach-shots").locator("li")).toHaveCount(3);
+  await expect(page.getByTestId("teach-train")).toBeEnabled({ timeout: 60_000 });
+  await page.getByTestId("teach-train").click();
+  await expect(page.getByTestId("teach-report")).toContainText(/\d\/3/);
+  await expect(page.getByTestId("teach-report")).toContainText(/known-part training photos it would wrongly claim/);
+  await page.getByTestId("teach-try").setInputFiles(path.join(dir, "brake_caliper.jpg"));
+  await expect(page.getByTestId("teach-trial")).toContainText("Closest match");
+  await page.reload();
+  await expect(page.getByTestId("teach-report")).toContainText("Test part");
+});
