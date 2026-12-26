@@ -5,7 +5,7 @@ import { cn, ms } from "@/lib/utils";
 export type StageKey = "upload" | "validate" | "preprocess" | "inference" | "explain" | "results";
 export type StageState = { status: "pending" | "active" | "done" | "error" | "skipped"; detail?: string };
 
-const LABELS: Record<StageKey, string> = {
+export const STAGE_LABELS: Record<StageKey, string> = {
   upload: "Uploading image",
   validate: "Validating image",
   preprocess: "Preprocessing",
@@ -17,7 +17,7 @@ const LABELS: Record<StageKey, string> = {
 export function StageList({ stages }: { stages: Record<StageKey, StageState> }) {
   return (
     <ol className="space-y-1.5" aria-live="polite">
-      {(Object.keys(LABELS) as StageKey[]).map((k) => {
+      {(Object.keys(STAGE_LABELS) as StageKey[]).map((k) => {
         const s = stages[k];
         return (
           <li key={k} className={cn("flex items-center gap-3 text-sm", s.status === "pending" || s.status === "skipped" ? "text-steel-500" : "text-steel-200")}>
@@ -27,7 +27,7 @@ export function StageList({ stages }: { stages: Record<StageKey, StageState> }) 
               {s.status === "error" && <X className="h-4 w-4 text-bad" />}
               {(s.status === "pending" || s.status === "skipped") && <Circle className="h-2 w-2" />}
             </span>
-            <span className="flex-1">{LABELS[k]}{s.status === "skipped" ? " (off)" : ""}</span>
+            <span className="flex-1">{STAGE_LABELS[k]}{s.status === "skipped" ? " (off)" : ""}</span>
             {s.detail && <span className="font-mono text-xs text-steel-400">{s.detail}</span>}
           </li>
         );

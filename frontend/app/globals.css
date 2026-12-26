@@ -113,3 +113,40 @@ body {
   90% { opacity: 1; }
   100% { top: 100%; opacity: 0; }
 }
+
+/* ---------- Ignition launch screen (components/layout/LaunchIntro.tsx) ---------- */
+@keyframes av-fade { to { opacity: 1; } }
+@keyframes av-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+html.av-launching { overflow: hidden; }
+#av-intro { position: fixed; inset: 0; z-index: 100; background: #060708; overflow: hidden; cursor: pointer; }
+#av-intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transform-origin: 50% 42%; transition: transform 1s cubic-bezier(.7,0,.2,1), opacity .8s .15s ease; }
+#av-intro .ui { position: absolute; inset: 0; pointer-events: none; transition: opacity .4s ease; }
+#av-intro .cnr { position: absolute; font: 11px/1.7 var(--font-mono); color: var(--color-steel-500); letter-spacing: .06em; opacity: 0; animation: av-fade .5s .5s forwards; }
+#av-intro .cnr b { color: var(--color-steel-400); font-weight: 400; }
+#av-intro .tl { left: 22px; top: 18px; } #av-intro .tr { right: 22px; top: 18px; text-align: right; } #av-intro .bl { left: 22px; bottom: 18px; }
+#av-intro .title { position: absolute; left: 0; right: 0; top: calc(42% + min(19vw, 19vh) * 1.62 + 22px); text-align: center; }
+#av-intro h1 { font: 600 clamp(24px, 3.4vw, 40px)/1 var(--font-sans); font-stretch: 125%; letter-spacing: .3em; padding-left: .3em; white-space: pre; color: var(--color-paper); min-height: 1em; }
+#av-intro h1 .ai { color: var(--color-signal); }
+#av-intro .sub { margin-top: 12px; font: 12px var(--font-mono); letter-spacing: .18em; color: var(--color-steel-400); text-transform: uppercase; opacity: 0; animation: av-fade .6s 2.9s forwards; }
+#av-intro .boot { position: absolute; right: 22px; bottom: 18px; font: 11px/1.8 var(--font-mono); color: var(--color-steel-500); min-width: 270px; }
+#av-intro .boot div { display: flex; justify-content: space-between; gap: 18px; opacity: 0; animation: av-fade .3s forwards; }
+#av-intro .boot div:nth-child(1) { animation-delay: .6s; } #av-intro .boot div:nth-child(2) { animation-delay: .75s; } #av-intro .boot div:nth-child(3) { animation-delay: .9s; }
+#av-intro .boot b { font-weight: 400; } #av-intro .boot .ok b { color: var(--color-ok); } #av-intro .boot .bad b { color: var(--color-amber); }
+#av-intro .ibar { display: block; height: 2px; background: var(--color-ink-700); margin-top: 6px; overflow: hidden; }
+#av-intro .ibar span { display: block; height: 2px; background: var(--color-signal); transition: width .4s ease; }
+#av-intro .skip { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); pointer-events: auto; font: 11px var(--font-mono); letter-spacing: .12em; color: var(--color-steel-500); background: none; border: 1px solid var(--color-ink-700); padding: 7px 12px; opacity: 0; animation: av-fade .4s 1s forwards; cursor: pointer; }
+#av-intro .skip:hover { color: var(--color-paper); border-color: var(--color-steel-400); }
+#av-intro.out { pointer-events: none; background: transparent; transition: background .6s .3s; }
+#av-intro.out canvas { transform: scale(7); opacity: 0; }
+#av-intro.out .ui { opacity: 0; }
+html.av-launched header, html.av-launched main > * { animation: av-rise .7s cubic-bezier(.2,.7,.2,1) both; }
+html.av-launched main > * { animation-delay: .12s; }
+@media (max-width: 640px) { #av-intro .tr, #av-intro .bl { display: none; } #av-intro .boot { left: 22px; right: 22px; bottom: 58px; min-width: 0; } #av-intro h1 { letter-spacing: .18em; } }
+@media (prefers-reduced-motion: reduce) { #av-intro * { animation-duration: .01s !important; animation-delay: 0s !important; } #av-intro canvas { transition: opacity .3s; } #av-intro.out canvas { transform: none; } html.av-launched header, html.av-launched main > * { animation: none; } }
+
+/* Studio scan overlay (components/studio/ScanHud.tsx) */
+@keyframes av-sweep { from { top: -6rem; } to { top: 100%; } }
+@keyframes av-lock { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(.92); } }
+.av-sweep { background: linear-gradient(to bottom, transparent, rgb(79 216 232 / .16) 85%, rgb(79 216 232 / .7)); animation: av-sweep 1.6s cubic-bezier(.45,0,.55,1) infinite; }
+.av-bracket { animation: av-lock 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .av-sweep, .av-bracket { animation: none; } .av-sweep { display: none; } }

@@ -2,16 +2,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Cropper from "react-easy-crop";
-import { AlertTriangle, Camera, ClipboardPaste, Crop, FlaskConical, FolderOpen, GitCompare, Images, Loader2, RotateCcw, RotateCw, ScanLine, Upload, X } from "lucide-react";
+import { AlertTriangle, Camera, Download, Share2, ClipboardPaste, Crop, FlaskConical, FolderOpen, GitCompare, Images, Loader2, RotateCcw, RotateCw, ScanLine, Upload, X } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Panel, Stat } from "@/components/ui/panel";
 import { Switch } from "@/components/ui/switch";
 import { api, ApiError } from "@/lib/api";
-import { ACCEPT, checkFile, renderEdit, type Area } from "@/lib/image";
+import { ACCEPT, checkFile, downloadDataUrl, renderEdit, type Area } from "@/lib/image";
 import { SAMPLES } from "@/lib/samples";
 import { cn, ms, pct } from "@/lib/utils";
 import { useApi } from "@/hooks/useApi";
+import { useClientValue } from "@/hooks/useClientValue";
 import type { CompareResponse, Prediction, SimilarResult, StreamEvent } from "@/types/api";
 import { handOff, takeHandOff } from "@/lib/handoff";
 import { WebcamDialog } from "./WebcamDialog";
@@ -21,6 +22,8 @@ import { StageList, initialStages, type StageKey, type StageState } from "./Stag
 import { GradCamViewer, type CamView } from "./GradCamViewer";
 import { ComponentInfo } from "./ComponentInfo";
 import { CompareTable } from "./CompareTable";
+import { ScanHud } from "./ScanHud";
+import { renderResultCard } from "@/lib/resultCard";
 
 type Source = { url: string; name: string };
 
@@ -43,6 +46,8 @@ export function Studio() {
 
   const [stages, setStages] = useState<Record<StageKey, StageState>>(initialStages);
   const [busy, setBusy] = useState(false);
+  const [startedAt, setStartedAt] = useState(0);
+  const [cardState, setCardState] = useState<"idle" | "busy">("idle");
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Prediction | null>(null);
   const [cam, setCam] = useState<CamView | null>(null);
@@ -140,6 +145,7 @@ export function Studio() {
   async function analyse() {
     if (!src) return;
     resetResult();
+    setStartedAt(performance.now());
     setBusy(true);
     try {
       set("upload", { status: "active" });
@@ -210,6 +216,27 @@ export function Studio() {
     }
   }
 
+  async function resultCard(share: boolean) {
+    if (!result || !analysedUrl) return;
+    setCardState("busy");
+    try {
+      const blob = await renderResultCard(result, analysedUrl, cam?.overlay ?? null, comps.data?.components.find((c) => c.id === result.predicted_class)?.system_label);
+      const name = `autovision-${result.predicted_class}-${(result.analysis_id ?? result.created_at.replace(/\D/g, "")).slice(0, 8)}.png`;
+      const file = new File([blob], name, { type: "image/png" });
+      if (share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: `AutoVision AI: ${result.predicted_label}` }).catch(() => {});
+      } else {
+        const url = URL.createObjectURL(blob);
+        downloadDataUrl(url, name);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch (e) {
+      setError(`Could not make the result card: ${(e as Error).message}`);
+    } finally {
+      setCardState("idle");
+    }
+  }
+
   async function runCompare() {
     if (!analysedBlob.current) return;
     setComparing(true);
@@ -230,6 +257,7 @@ export function Studio() {
     return rest > 0 ? [...top, { name: `Other ${result.distribution.length - 10}`, p: +(rest * 100).toFixed(2) }] : top;
   }, [result]);
 
+  const canShare = useClientValue(() => typeof navigator.share === "function" && typeof navigator.canShare === "function", false);
   const noModels = models.data && !models.data.some((m) => m.available);
 
   return (
@@ -297,7 +325,7 @@ export function Studio() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={src.url} alt="Selected component" className="absolute inset-0 h-full w-full object-contain transition-transform" style={{ transform: `rotate(${rotation}deg)` }} />
               )}
-              {busy && <div className="pointer-events-none absolute inset-x-0 top-0 h-px animate-[scan_1.6s_ease-in-out_infinite] bg-signal shadow-[0_0_12px_var(--color-signal)]" />}
+              {busy && <ScanHud stages={stages} startedAt={startedAt} model={models.data?.find((m) => m.id === modelId)?.display_name ?? modelId} />}
             </div>
             <input ref={fileInput} type="file" accept={ACCEPT} className="hidden" onChange={(e) => e.target.files?.[0] && loadFile(e.target.files[0])} />
             <input ref={camInput} type="file" accept={ACCEPT} capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && loadFile(e.target.files[0])} />
@@ -416,6 +444,14 @@ export function Studio() {
                     <Button size="sm" onClick={() => sendTo("/robustness")}>
                       <FlaskConical /> Stress-test this image
                     </Button>
+                    <Button size="sm" onClick={() => resultCard(false)} disabled={cardState === "busy"}>
+                      {cardState === "busy" ? <Loader2 className="animate-spin" /> : <Download />} Result card
+                    </Button>
+                    {canShare && (
+                      <Button size="sm" onClick={() => resultCard(true)} disabled={cardState === "busy"}>
+                        <Share2 /> Share
+                      </Button>
+                    )}
                   </div>
                 </div>
               </Panel>
