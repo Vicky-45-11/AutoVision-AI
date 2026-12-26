@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, Search, X } from "lucide-react";
 import { CommandPalette, useCommandPalette } from "./CommandPalette";
+import { PartsTicker } from "./PartsTicker";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -101,6 +102,7 @@ export function SiteHeader() {
         </nav>
       )}
       <CommandPalette open={palette} onOpenChange={setPalette} />
+      <PartsTicker />
     </header>
   );
 }

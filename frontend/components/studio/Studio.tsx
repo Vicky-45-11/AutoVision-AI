@@ -20,6 +20,7 @@ import { SimilarImages } from "./SimilarImages";
 import { ModelCards } from "./ModelCards";
 import { IdleBay } from "./IdleBay";
 import { ConfidenceRing } from "./ConfidenceRing";
+import { CarLocator } from "./CarLocator";
 import { StageList, initialStages, type StageKey, type StageState } from "./StageList";
 import { GradCamViewer, type CamView } from "./GradCamViewer";
 import { ComponentInfo } from "./ComponentInfo";
@@ -311,7 +312,7 @@ export function Studio() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         {/* LEFT: input */}
-        <div className="av-pane min-w-0 space-y-6 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
+        <div className="av-pane min-w-0 space-y-6 xl:sticky xl:top-24 xl:max-h-[calc(100dvh-7rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
           <Panel
             label="Input image"
             right={
@@ -412,7 +413,7 @@ export function Studio() {
             </div>
             <div className="border-t border-ink-700 p-4">
               <button type="button" className="av-cta flex h-14 w-full items-center justify-center gap-2.5 text-base font-medium tracking-wide transition-shadow" disabled={!src || busy || !modelId} onClick={analyse}>
-                {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ScanLine className="h-5 w-5" />} {busy ? "Analysing…" : "Analyse component"}
+                <span className="av-start" aria-hidden>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />}</span> {busy ? "Analysing…" : "Analyse component"}
                 {!busy && src && <kbd className="ml-2 border border-black/20 px-1.5 py-0.5 font-mono text-[10px]">Ctrl/⌘ ↵</kbd>}
               </button>
             </div>
@@ -420,7 +421,7 @@ export function Studio() {
         </div>
 
         {/* RIGHT: results */}
-        <div className={cn("min-w-0 space-y-6", !result && "xl:sticky xl:top-20 xl:self-start")}>
+        <div className={cn("min-w-0 space-y-6", !result && "xl:sticky xl:top-24 xl:self-start")}>
           <Panel label="Processing">
             <div className="p-4">
               <StageList stages={stages} />
@@ -437,7 +438,7 @@ export function Studio() {
               <Panel label="Classification" right={<span className="font-mono text-[11px] text-steel-500">{result.analysis_id ? `ID ${result.analysis_id.slice(0, 8)}` : "not saved"}</span>}>
                 <div className="space-y-5 p-4">
                   {result.low_confidence && (
-                    <div className="flex items-start gap-2 border border-amber/40 bg-amber/5 p-3 text-sm text-amber" role="alert">
+                    <div className="av-hazard flex items-start gap-2 border border-amber/40 p-3 pt-5 text-sm text-amber" role="alert">
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                       <div>
                         <p className="font-medium">Uncertain prediction</p>
@@ -452,6 +453,7 @@ export function Studio() {
                     </div>
                     <ConfidenceRing value={result.confidence} warn={result.low_confidence} />
                   </div>
+                  <CarLocator system={component?.system} systemLabel={component?.system_label} />
                   <div>
                     <p className="label mb-2">Top {result.top_predictions.length} predictions</p>
                     <ul className="space-y-1.5">

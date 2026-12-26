@@ -25,29 +25,11 @@ export function IdleBay({ model, hasImage }: { model?: ModelSummary; hasImage: b
 
       <div className="relative grid place-items-center px-6 pb-4 pt-8">
         <div className="relative aspect-square w-full max-w-[300px]">
-          <svg viewBox="0 0 300 300" className="absolute inset-0 h-full w-full" aria-hidden>
-            <defs>
-              <linearGradient id="av-sweep-g" x1="0" x2="1">
-                <stop offset="0" stopColor="rgb(79 216 232)" stopOpacity="0" />
-                <stop offset="1" stopColor="rgb(79 216 232)" stopOpacity=".35" />
-              </linearGradient>
-            </defs>
-            {[140, 105, 70, 35].map((r) => (
-              <circle key={r} cx="150" cy="150" r={r} fill="none" stroke="#262b30" strokeWidth="1" />
-            ))}
-            <circle cx="150" cy="150" r="140" fill="none" stroke="#353b42" strokeWidth="1" strokeDasharray="1 7" className="av-spin-slow" style={{ transformOrigin: "150px 150px" }} />
-            <path d="M150 10 V290 M10 150 H290" stroke="#1b1f23" />
-            <g className="av-spin" style={{ transformOrigin: "150px 150px" }}>
-              <path d="M150 150 L150 10 A140 140 0 0 1 249 51 Z" fill="url(#av-sweep-g)" />
-            </g>
-            {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => (
-              <path key={`${sx}${sy}`} d={`M${150 + sx * 62} ${150 + sy * 40} V${150 + sy * 62} H${150 + sx * 40}`} fill="none" stroke="var(--color-signal)" strokeWidth="2" />
-            ))}
-          </svg>
+          <BrakeRotor />
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="label">Selected model</span>
-            <span className="display mt-1 max-w-[180px] text-xl leading-tight text-paper">{model?.display_name ?? "—"}</span>
-            {model?.image_size && <span className="mt-1 font-mono text-[11px] text-steel-400">{model.image_size} × {model.image_size} input · 50 classes</span>}
+            <span className="rounded-sm bg-ink-950/80 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-steel-400">Selected model</span>
+            <span className="display mt-1 max-w-[200px] bg-ink-950/80 px-2 text-xl leading-tight text-paper">{model?.display_name ?? "—"}</span>
+            {model?.image_size && <span className="mt-1 bg-ink-950/80 px-2 font-mono text-[11px] text-steel-400">{model.image_size} × {model.image_size} input · 50 classes</span>}
           </div>
         </div>
       </div>
@@ -82,5 +64,51 @@ export function IdleBay({ model, hasImage }: { model?: ModelSummary; hasImage: b
         {hasImage ? "Press Analyse component, or Ctrl/⌘ + Enter." : "Drop a photo, paste one, use the camera, or pick a held-out sample."} Metrics are from the held-out test split.
       </p>
     </section>
+  );
+}
+
+/* Decorative drilled brake rotor with a caliper; it spins slowly and shows no prediction. */
+function BrakeRotor() {
+  const holes = [];
+  for (let ring = 0; ring < 3; ring++)
+    for (let k = 0; k < 18; k++) {
+      const a = (k / 18) * Math.PI * 2 + ring * 0.12, r = 92 + ring * 14;
+      holes.push(<circle key={`${ring}-${k}`} cx={150 + Math.cos(a) * r} cy={150 + Math.sin(a) * r} r="3.4" fill="#07080a" />);
+    }
+  const lugs = Array.from({ length: 5 }, (_, k) => {
+    const a = (k / 5) * Math.PI * 2 - Math.PI / 2;
+    return <circle key={k} cx={150 + Math.cos(a) * 40} cy={150 + Math.sin(a) * 40} r="7" fill="#07080a" stroke="var(--color-signal)" strokeWidth="1.4" />;
+  });
+  return (
+    <svg viewBox="0 0 300 300" className="absolute inset-0 h-full w-full" aria-hidden>
+      <defs>
+        <radialGradient id="av-disc" cx="50%" cy="45%" r="55%">
+          <stop offset="0" stopColor="#2a3036" />
+          <stop offset=".7" stopColor="#15191d" />
+          <stop offset="1" stopColor="#0b0d0f" />
+        </radialGradient>
+        <linearGradient id="av-caliper" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stopColor="#ff6b5a" />
+          <stop offset="1" stopColor="#a3241a" />
+        </linearGradient>
+      </defs>
+      <g className="av-spin-rotor" style={{ transformOrigin: "150px 150px" }}>
+        <circle cx="150" cy="150" r="138" fill="url(#av-disc)" stroke="#6b747e" strokeWidth="2" />
+        {[100, 112, 124].map((r) => (
+          <circle key={r} cx="150" cy="150" r={r} fill="none" stroke="#262b30" />
+        ))}
+        {holes}
+        <circle cx="150" cy="150" r="62" fill="#111417" stroke="#5d666f" strokeWidth="1.5" />
+        <circle cx="150" cy="150" r="22" fill="#07080a" stroke="#9aa3ad" strokeWidth="1.5" />
+        {lugs}
+      </g>
+      <g transform="rotate(-38 150 150)">
+        <path d="M128 4 h44 a10 10 0 0 1 10 10 v38 a10 10 0 0 1 -10 10 h-44 a10 10 0 0 1 -10 -10 v-38 a10 10 0 0 1 10 -10 z" fill="url(#av-caliper)" stroke="#3a0d09" />
+        <text x="150" y="38" fill="#fff" fontSize="10" fontWeight="700" textAnchor="middle" fontFamily="var(--font-sans)" letterSpacing="1.5">AV</text>
+      </g>
+      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => (
+        <path key={`${sx}${sy}`} d={`M${150 + sx * 148} ${150 + sy * 120} V${150 + sy * 148} H${150 + sx * 120}`} fill="none" stroke="var(--color-signal)" strokeWidth="2" />
+      ))}
+    </svg>
   );
 }
