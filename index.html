@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoVision AI</title>
+<meta name="claude:search" content="AutoVision AI recognises 50 kinds of car parts from a photo, with the neural networks running inside the browser. Drop or paste a photo to get the part name, confidence, top-5 guesses and a heat map of where the model looked, classify a live camera feed, sort a batch of photos into a CSV, compare the three models and cross-check the heat map with an occlusion test, stress-test it against blur, noise and low light, or play a guessing game against the AI. Dark workshop-style interface with charts of measured model accuracy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0b0c;--p1:#101214;--p2:#15181b;--line:#262b30;--line2:#353b42;--ink:#e9edf0;--mute:#9aa3ad;--dim:#6b747e;--sig:#4fd8e8;--amb:#ffb84d;--ok:#6fdc8c;--bad:#ff6b6b;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+a{color:var(--sig)}
+h1,h2,h3{font-stretch:112%;line-height:1.05;margin:0;font-weight:600}
+h1{font-size:clamp(32px,4.4vw,52px)}
+h2{font-size:15px;font-weight:500;color:var(--mute);font-stretch:100%}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(10,11,12,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-stretch:118%;font-weight:600;letter-spacing:.02em;text-decoration:none;color:var(--ink)}
+.brand b{color:var(--sig);font-weight:600}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;flex:1}
+nav.tabs a{flex:none;padding:8px 12px;color:var(--mute);text-decoration:none;font-size:14px;border-bottom:2px solid transparent}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--sig)}
+.pill{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.pill i{width:7px;height:7px;background:var(--ok);display:inline-block}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end;padding:34px 0 22px}
+.hero p{color:var(--mute);max-width:62ch;margin:12px 0 0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.facts div{background:var(--p1);padding:14px}
+.facts b{display:block;font:500 26px/1.1 var(--mono);color:var(--ink)}
+.facts span{font-size:13px;color:var(--mute)}
+.panel{background:var(--p1);border:1px solid var(--line);position:relative}
+.panel>h2{padding:11px 14px;border-bottom:1px solid var(--line)}
+.pad{padding:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.stack{display:grid;gap:20px;align-content:start}
+section.view{display:none;padding-bottom:56px}
+section.view.on{display:block}
+.drop{position:relative;aspect-ratio:4/3;margin:14px;border:1px dashed var(--line2);background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(255,255,255,.025) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(255,255,255,.025) 23px 24px);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.drop.over{border-color:var(--sig);background-color:rgba(79,216,232,.06)}
+.drop canvas,.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.drop .hint{color:var(--mute);padding:18px}
+.drop .hint b{display:block;color:var(--ink);font-weight:500;margin-bottom:6px}
+.scan{position:absolute;left:0;right:0;height:2px;background:var(--sig);box-shadow:0 0 14px var(--sig);top:0;animation:scan 1.4s ease-in-out infinite;display:none}
+.busy .scan{display:block}
+@keyframes scan{0%{top:0}50%{top:calc(100% - 2px)}100%{top:0}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line2);background:var(--p2);font-size:14px;color:var(--ink)}
+.btn:hover{border-color:var(--mute)}
+.btn.go{background:var(--sig);border-color:var(--sig);color:#041114;font-weight:600}
+.btn.go:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.samples{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:0 14px 14px}
+.samples button{aspect-ratio:1;padding:0;border:1px solid var(--line);background:#fff;overflow:hidden}
+.samples button:hover,.samples button.on{border-color:var(--sig)}
+.samples img{width:100%;height:100%;object-fit:cover;display:block}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chip{text-align:left;padding:10px 12px;border:1px solid var(--line2);background:var(--p2);min-height:44px}
+.chip b{display:block;font-weight:500;font-size:14px}
+.chip span{font-size:12px;color:var(--mute)}
+.chip[aria-pressed=true]{border-color:var(--sig);background:rgba(79,216,232,.08)}
+.prog{height:3px;background:var(--line);margin-top:10px;display:none}
+.prog i{display:block;height:100%;background:var(--sig);width:0}
+.note{font-size:13px;color:var(--mute)}
+.empty{border:1px dashed var(--line2);padding:40px 20px;text-align:center;color:var(--dim);font-size:14px}
+.label{font-size:12px;color:var(--mute)}
+.big{font-size:clamp(30px,3.6vw,44px);font-stretch:112%;font-weight:600;line-height:1.05;margin-top:4px}
+.conf{font:500 clamp(28px,3vw,40px)/1 var(--mono);color:var(--sig)}
+.warn{border:1px solid rgba(255,184,77,.45);background:rgba(255,184,77,.06);color:var(--amb);padding:10px 12px;font-size:14px}
+.err{border:1px solid rgba(255,107,107,.45);background:rgba(255,107,107,.06);color:var(--bad);padding:10px 12px;font-size:14px}
+.bars{display:grid;gap:6px}
+.b{display:grid;grid-template-columns:18px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px}
+.b .t{position:relative;height:26px;background:var(--p2)}
+.b .t i{position:absolute;inset:0 auto 0 0;background:rgba(154,163,173,.22)}
+.b:first-child .t i{background:rgba(79,216,232,.32)}
+.b .t span{position:relative;padding:0 8px;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.b .n{text-align:right;font:13px var(--mono);color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.stats b{display:block;font:500 18px var(--mono)}
+.stats span{font-size:12px;color:var(--mute)}
+.camwrap{position:relative;background:#000;border:1px solid var(--line)}
+.camwrap canvas{display:block;max-width:100%;max-height:560px;width:auto;height:auto;margin:0 auto}
+.seg{display:inline-flex;border:1px solid var(--line2)}
+.seg button{border:0;background:transparent;padding:0 12px;min-height:40px;font-size:13px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--p2);color:var(--ink)}
+input[type=range]{accent-color:var(--sig);width:100%;min-height:32px}
+.facts2{display:grid;gap:10px;font-size:14px}
+.facts2 dt{font-size:12px;color:var(--mute)}
+.facts2 dd{margin:2px 0 0;color:#cfd5db}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));border-top:1px solid var(--line)}
+.v{background:var(--p1);display:flex;gap:10px;padding:10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.v img{width:88px;height:88px;object-fit:cover;border:1px solid var(--line);flex:none;background:#fff}
+.v b{font-weight:500;font-size:14px;display:block}
+.tag{font-size:12px}
+.tag.ok{color:var(--ok)}.tag.bad{color:var(--bad)}
+.mini{height:4px;background:var(--line);margin-top:4px}
+.mini i{display:block;height:100%;background:var(--sig)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:400;color:var(--mute);font-size:12px;text-align:left;padding:10px 10px;white-space:nowrap}
+td{padding:10px;border-top:1px solid var(--line);white-space:nowrap}
+td.num{font-family:var(--mono)}
+td.hot{color:var(--bad);background:rgba(255,107,107,.1)}
+td.mid{color:var(--amb)}
+.hbars{display:grid;gap:10px}
+.hb{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
+.hb .t{height:18px;background:var(--p2)}
+.hb .t i{display:block;height:100%}
+.hb .n{font:13px var(--mono);text-align:right}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.quiz .pic{aspect-ratio:1;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.quiz .pic img{width:100%;height:100%;object-fit:contain}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:50px;padding:8px 12px;border:1px solid var(--line2);background:var(--p2);font-size:15px}
+.opt:hover:not(:disabled){border-color:var(--sig)}
+.opt.truth{border-color:var(--ok);background:rgba(111,220,140,.1)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.08)}
+.opt.fade{color:var(--dim)}
+.opt small{margin-left:auto;font-size:12px;color:var(--mute)}
+.score{display:grid;gap:14px}
+.sr{display:grid;gap:4px;font-size:14px}
+.sr .t{height:6px;background:var(--line)}
+.sr .t i{display:block;height:100%;transition:width .3s}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.part{background:var(--p1);text-align:left;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px;min-height:96px}
+.part:hover{background:var(--p2)}
+.part b{display:block;font-weight:500}
+.part span{font-size:12px;color:var(--mute)}
+.part p{margin:6px 0 0;font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.search{min-height:44px;width:100%;max-width:360px;background:var(--p2);border:1px solid var(--line2);padding:0 12px;font-size:16px}
+dialog{background:var(--p1);color:var(--ink);border:1px solid var(--line2);max-width:min(640px,calc(100vw - 24px));padding:0}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:13px;padding:22px 0 40px}
+.live{position:relative;background:#000;border:1px solid var(--line);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.live canvas{width:100%;height:100%;object-fit:contain;display:block}
+.live video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.hud{position:absolute;left:10px;top:10px;right:10px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.hud div{background:rgba(10,11,12,.78);border:1px solid var(--line2);padding:6px 10px}
+.hud b{display:block;font-size:20px;font-weight:600;font-stretch:112%}
+.hud span{font:12px var(--mono);color:var(--mute)}
+.agree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.agree>div{background:var(--p2);padding:12px}
+.agree b{display:block;font-weight:500}
+.agree .mono{font-size:13px}
+.verdict{padding:10px 12px;font-size:14px;border:1px solid}
+.verdict.ok{border-color:rgba(111,220,140,.45);background:rgba(111,220,140,.06);color:var(--ok)}
+.verdict.mid{border-color:rgba(255,184,77,.45);background:rgba(255,184,77,.06);color:var(--amb)}
+.bt td img{width:44px;height:44px;object-fit:cover;border:1px solid var(--line);background:#fff;display:block}
+.bt td{vertical-align:middle}
+.bt tr.unc td{background:rgba(255,184,77,.05)}
+.bt tr.miss td{background:rgba(255,107,107,.06)}
+.drop.small{aspect-ratio:auto;min-height:150px}
+.fbars{display:grid;gap:3px;max-height:560px;overflow:auto;padding-right:4px}
+.fb{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:13px;background:transparent;border:0;padding:2px 0;text-align:left}
+.fb:hover span:first-child{color:var(--sig)}
+.fb .t{height:14px;background:var(--p2);position:relative}
+.fb .t i{position:absolute;inset:0 auto 0 0}
+.fb .n{font:12px var(--mono);text-align:right;color:var(--mute)}
+.kbd{font:12px var(--mono);border:1px solid var(--line2);padding:1px 5px;color:var(--mute)}
+@media(max-width:900px){.agree{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.hero,.grid2,.quiz{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.chips{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.facts b{font-size:20px}.samples{grid-template-columns:repeat(5,minmax(0,1fr))}.hb{grid-template-columns:minmax(0,110px) minmax(0,1fr) 56px}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.scan{animation:none}.sr .t i{transition:none}}
+
+
+/* ---------- launch: "aperture" ---------- */
+#intro{position:fixed;inset:0;z-index:100;background:#060708;overflow:hidden;cursor:pointer}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 42%;transition:transform 1s cubic-bezier(.7,0,.2,1),opacity .8s .15s ease}
+#intro .ui{position:absolute;inset:0;pointer-events:none;transition:opacity .4s ease}
+#intro .cnr{position:absolute;font:11px/1.7 var(--mono);color:var(--dim);letter-spacing:.06em;opacity:0;animation:afade .5s .5s forwards}
+#intro .cnr b{color:var(--mute);font-weight:400}
+#intro .tl{left:22px;top:18px}#intro .tr{right:22px;top:18px;text-align:right}
+#intro .bl{left:22px;bottom:18px}
+#intro.v-ignition .title{top:calc(42% + min(19vw,19vh) * 1.62 + 22px)}#intro.v-ignition .sub{animation-delay:2.9s}
+#intro .title{position:absolute;left:0;right:0;top:calc(42% + min(19vw,19vh) * 1.32 + 16px);text-align:center}
+#intro h1{font:600 clamp(24px,3.4vw,40px)/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:.3em;padding-left:.3em;white-space:pre;color:var(--ink)}
+#intro h1 .ai{color:var(--sig)}
+#intro .sub{margin-top:12px;font:12px var(--mono);letter-spacing:.18em;color:var(--mute);text-transform:uppercase;opacity:0;animation:afade .6s 1.5s forwards}
+#intro .boot{position:absolute;right:22px;bottom:18px;font:11px/1.8 var(--mono);color:var(--dim);min-width:250px}
+#intro .boot div{display:flex;justify-content:space-between;gap:18px;opacity:0;animation:afade .3s forwards}
+#intro .boot div:nth-child(1){animation-delay:.6s}#intro .boot div:nth-child(2){animation-delay:.75s}#intro .boot div:nth-child(3){animation-delay:.9s}
+#intro .boot .ok b{color:var(--ok)}#intro .boot b{font-weight:400}
+#intro .ibar{display:block;height:2px;background:var(--line);margin-top:6px;overflow:hidden}
+#intro #ibar{display:block;height:2px;width:0;background:var(--sig);transition:width .4s ease}
+#intro .skip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);pointer-events:auto;font:11px var(--mono);letter-spacing:.12em;color:var(--dim);background:none;border:1px solid var(--line);padding:7px 12px;opacity:0;animation:afade .4s 1s forwards}
+#intro .skip:hover{color:var(--ink);border-color:var(--mute)}
+#intro.out{pointer-events:none;background:transparent;transition:background .6s .3s}
+#intro.out canvas{transform:scale(7);opacity:0}
+#intro.out .ui{opacity:0}
+@keyframes afade{to{opacity:1}}
+body.launching{overflow:hidden}
+body.launched header.top{animation:idrop .7s cubic-bezier(.2,.8,.2,1) both}
+body.launched section.view.on .hero>*,body.launched section.view.on>.grid2>*,body.launched section.view.on>.stack>*,body.launched section.view.on>.panel{animation:irise .8s cubic-bezier(.2,.8,.2,1) both}
+body.launched section.view.on .hero>*:nth-child(2){animation-delay:.08s}
+body.launched section.view.on>.grid2>*:nth-child(1),body.launched section.view.on>.stack>*:nth-child(1){animation-delay:.16s}
+body.launched section.view.on>.grid2>*:nth-child(2),body.launched section.view.on>.stack>*:nth-child(2){animation-delay:.24s}
+body.launched section.view.on>.stack>*:nth-child(n+3){animation-delay:.32s}
+@keyframes idrop{from{transform:translateY(-100%);opacity:0}}
+@keyframes irise{from{transform:translateY(26px);opacity:0}}
+@media(max-width:640px){#intro .tr,#intro .bl{display:none}#intro .boot{left:22px;right:22px;bottom:58px;min-width:0}#intro h1{letter-spacing:.18em}}
+@media(prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}#intro canvas{transition:opacity .3s}#intro.out canvas{transform:none}body.launched header.top,body.launched section.view.on *{animation:none!important}}
+</style>
+</head>
+<body class="launching">
+<div id="intro" role="status" aria-live="polite" aria-label="AutoVision AI is starting">
+  <canvas id="icv" aria-hidden="true"></canvas>
+  <div class="ui">
+    <div class="cnr tl" id="itl">AV-01 <b>·</b> MACHINE VISION<br>INPUT <b>224 × 224 × 3</b></div>
+    <div class="cnr tr">CLASSES <b>50</b><br>TRAINING PHOTOS <b>7,337</b></div>
+    <div class="cnr bl">RUNTIME <b>ONNX · WEBASSEMBLY</b><br>PHOTOS <b>NEVER UPLOADED</b></div>
+    <div class="title"><h1 id="ititle" aria-label="AutoVision AI"></h1><div class="sub">Automobile part recognition</div></div>
+    <div class="boot">
+      <div id="ib1"><span>Interface</span><b>…</b></div>
+      <div id="ib2"><span>Inference engine</span><b>…</b></div>
+      <div id="ib3"><span>Model catalogue</span><b>…</b></div>
+      <span class="ibar"><span id="ibar"></span></span>
+    </div>
+    <button class="skip" type="button" id="iskip">SKIP · ESC</button>
+  </div>
+</div>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#studio" aria-label="AutoVision AI">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#9aa3ad" stroke-width="1.5"/><circle cx="16" cy="16" r="5" fill="none" stroke="#4fd8e8" stroke-width="1.5"/><path d="M16 1v6M16 25v6M1 16h6M25 16h6" stroke="#6b747e" stroke-width="1.5"/></svg>
+      AUTOVISION <b>AI</b>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#studio">Studio</a>
+      <a href="#live">Live camera</a>
+      <a href="#batch">Batch</a>
+      <a href="#robustness">Robustness Lab</a>
+      <a href="#challenge">Human vs AI</a>
+      <a href="#models">Models</a>
+      <a href="#parts">50 parts</a>
+    </nav>
+    <span class="pill" id="rt"><i></i>Runs on your device · photos are never uploaded</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- STUDIO -->
+  <section class="view" id="v-studio">
+    <div class="hero">
+      <div>
+        <h1>Name a car part from one photo</h1>
+        <p>Three convolutional networks trained on 7,337 labelled photos of 50 automobile components run right here in your browser. You get the part, the model's confidence, its next four guesses and a heat map of the pixels that drove the decision.</p>
+      </div>
+      <div class="facts" id="facts"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="stack">
+        <div class="panel">
+          <h2>Photo</h2>
+          <div class="drop" id="drop" tabindex="0" aria-label="Drop zone: drop, paste or browse for a photo">
+            <div class="hint" id="hint"><b>Drop a component photo here</b>or paste one with Ctrl/⌘ + V<br><br><button class="btn" id="browse" type="button">Browse files</button></div>
+            <img id="preview" alt="Selected photo" hidden>
+            <div class="scan"></div>
+          </div>
+          <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <p class="label" style="padding:0 14px 8px">Samples from the held-out test split (never seen in training)</p>
+          <div class="samples" id="samples"></div>
+        </div>
+        <div class="panel">
+          <h2>Model</h2>
+          <div class="pad">
+            <div class="chips" id="chips"></div>
+            <div class="row" style="margin-top:14px">
+              <button class="btn go" id="analyse" type="button" disabled style="flex:1">Analyse photo</button>
+            </div>
+            <div class="prog" id="prog"><i></i></div>
+            <p class="note" id="loadnote" style="margin:8px 0 0"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack" id="out">
+        <div class="empty" id="outEmpty">Pick a sample or drop a photo, then press Analyse. The first run downloads the chosen model once (5 to 22 MB); after that each photo takes a fraction of a second.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section class="view" id="v-live">
+    <div class="hero">
+      <div>
+        <h1>Point a camera at a part</h1>
+        <p>The model classifies your camera feed frame after frame, as fast as your device allows, with an optional live heat map. Video never leaves the browser and nothing is recorded.</p>
+      </div>
+      <div class="panel pad stack" style="gap:12px">
+        <div class="chips" id="lchips"></div>
+        <div class="row">
+          <button class="btn go" id="lstart" type="button" style="flex:1">Start camera</button>
+          <button class="btn" id="lflip" type="button" disabled>Switch camera</button>
+          <button class="btn" id="lsnap" type="button" disabled>Send frame to Studio</button>
+        </div>
+        <div class="row" style="gap:18px">
+          <label class="row note" style="gap:6px"><input type="checkbox" id="lcam" checked> Live heat map</label>
+          <label class="row note" style="gap:6px"><input type="checkbox" id="lsmooth" checked> Smooth over recent frames</label>
+        </div>
+        <p class="note" id="lnote" style="margin:0">MobileNetV3 is the fastest choice for live video.</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="live" id="lview">
+        <div class="empty" id="lempty" style="border:0">Press Start camera and allow access when your browser asks.</div>
+        <canvas id="lcanvas" hidden></canvas>
+        <video id="lvideo" muted playsinline></video>
+        <div class="hud" id="lhud" hidden><div><span>Prediction</span><b id="lname">…</b></div><div style="text-align:right"><span>Confidence</span><b class="mono" id="lconf" style="color:var(--sig)">…</b></div></div>
+      </div>
+      <div class="stack">
+        <div class="panel"><h2>Top 5, updating</h2><div class="pad"><div class="bars" id="lbars"><p class="note" style="margin:0">Waiting for the first frame.</p></div></div></div>
+        <div class="panel"><h2>Throughput on this device</h2><div class="pad stats" style="border:0;padding-top:0" id="lstats"></div></div>
+        <p class="note" style="margin:0">Smoothing averages the probabilities of the last few frames (exponential moving average, weight 0.35 on the newest) so the label does not flicker. Untick it to see each frame's raw output. Flagged frames use the same uncertainty rule as the Studio.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATCH -->
+  <section class="view" id="v-batch">
+    <div class="hero">
+      <div>
+        <h1>Sort a whole folder of photos</h1>
+        <p>Drop up to 100 photos and every one is classified in your browser, then filter the uncertain ones and export a CSV. Or score a model on 100 labelled test photos to measure its accuracy and speed on your own device.</p>
+      </div>
+      <div class="panel pad stack" style="gap:10px">
+        <div class="label">Model</div>
+        <div class="chips" id="bchips"></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-bottom:20px">
+      <div class="panel">
+        <h2>Your photos</h2>
+        <div class="drop small" id="bdrop" tabindex="0" aria-label="Drop zone for several photos"><div class="hint"><b>Drop photos here</b>JPG, PNG or WEBP, up to 100 at once<br><br><button class="btn" id="bbrowse" type="button">Choose photos</button></div></div>
+        <input type="file" id="bfile" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      </div>
+      <div class="panel">
+        <h2>Benchmark on this device</h2>
+        <div class="pad stack" style="gap:10px">
+          <p class="note" style="margin:0">Runs the chosen model on 100 held-out test photos (2 for each of the 50 classes) and compares each answer with the true label. 100 photos is a small sample, so expect a few points of difference from the 919-photo figure on the Models page.</p>
+          <button class="btn go" id="bbench" type="button">Run the 100-photo benchmark</button>
+        </div>
+      </div>
+    </div>
+    <div class="stack" id="bout"></div>
+  </section>
+
+  <!-- ROBUSTNESS -->
+  <section class="view" id="v-robustness">
+    <div class="hero">
+      <div>
+        <h1>Does the answer survive a bad photo?</h1>
+        <p>Workshop photos are blurred, dark, compressed or partly covered. This lab corrupts the current photo ten ways at the strength you choose and runs the model on every version.</p>
+      </div>
+      <div class="panel pad">
+        <div class="row" style="justify-content:space-between"><span class="label">Severity</span><span class="mono" id="sevv" style="color:var(--sig)">0.50</span></div>
+        <input type="range" id="sev" min="0" max="1" step="0.05" value="0.5" aria-label="Severity">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="note">mild</span><span class="note">harsh</span></div>
+        <button class="btn go" id="stress" type="button" style="width:100%">Run stress test on the current photo</button>
+        <p class="note" id="stressnote" style="margin:8px 0 0">Uses the photo and model chosen in Studio.</p>
+      </div>
+    </div>
+    <div class="stack">
+      <div id="stressOut"></div>
+      <div class="panel" id="bench"></div>
+    </div>
+  </section>
+
+  <!-- CHALLENGE -->
+  <section class="view" id="v-challenge">
+    <div class="hero">
+      <div>
+        <h1>Can you beat the network?</h1>
+        <p>Each round shows a held-out test photo. The three wrong answers are the parts EfficientNetB0 confuses most often with the right one. When you answer, the model takes the same four-way test live.</p>
+      </div>
+      <div class="panel pad score" id="score"></div>
+    </div>
+    <div class="panel">
+      <h2 id="roundTitle">Round</h2>
+      <div class="pad quiz">
+        <div class="pic"><img id="qimg" alt="Which part is this?"></div>
+        <div class="stack" style="gap:8px;align-content:start">
+          <p class="label">Which part is this? Keys 1 to 4 answer, Enter moves on.</p>
+          <div id="opts" class="stack" style="gap:8px"></div>
+          <div id="verdict"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODELS -->
+  <section class="view" id="v-models">
+    <div class="hero">
+      <div>
+        <h1 id="mtitle">Measured model accuracy</h1>
+        <p>Every figure on this page comes from evaluation runs on the held-out test split. Nothing is estimated. The three models marked as running here were exported to ONNX and re-scored on the same split after export.</p>
+      </div>
+      <div class="facts" id="dsfacts"></div>
+    </div>
+    <div class="stack">
+      <div class="panel"><h2>Measured on the test split</h2><div class="scroll"><table id="mtable"></table></div><p class="note pad" style="margin:0;border-top:1px solid var(--line)" id="mnote"></p></div>
+      <div class="grid2">
+        <div class="panel"><h2>Test accuracy</h2><div class="pad hbars" id="accbars"></div></div>
+        <div class="panel"><h2>Median CPU latency per photo, server (4 vCPU, no GPU)</h2><div class="pad hbars" id="latbars"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>Per-class F1 on the test split, weakest first</h2><div class="pad stack" style="gap:12px">
+          <div class="seg" role="group" aria-label="Model" id="pcseg"></div>
+          <div class="fbars" id="pcbars"></div>
+          <p class="note" style="margin:0" id="pcnote"></p>
+        </div></div>
+        <div class="panel"><h2>Consensus of the three browser models</h2><div class="pad stack" style="gap:14px" id="consensus"></div></div>
+      </div>
+      <div class="panel"><h2>Browser export check: same test photos, before and after conversion</h2><div class="scroll"><table id="otable"></table></div></div>
+      <div class="panel"><h2>How to read the uncertainty flag</h2><div class="pad scroll"><table id="seltable"></table></div></div>
+    </div>
+  </section>
+
+  <!-- PARTS -->
+  <section class="view" id="v-parts">
+    <div class="hero">
+      <div>
+        <h1>The 50 parts the models know</h1>
+        <p>These are the only classes the networks were trained on. A photo of anything else still gets one of these labels, usually with low confidence, which is why the studio flags uncertain results.</p>
+      </div>
+      <div><input class="search" id="q" type="search" placeholder="Search parts, e.g. brake" aria-label="Search parts"></div>
+    </div>
+    <div id="partsOut" class="stack"></div>
+    <dialog id="dlg"></dialog>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row" style="gap:8px;margin-bottom:12px"><span>Launch screen:</span><span id="introPick" class="row" style="gap:6px"></span></div>
+    AutoVision AI identifies components only. It cannot judge wear, damage or whether a vehicle is safe; ask a qualified technician for that.
+    Training data: “50 Types of Car Parts” by gpiosenka on Kaggle, listed under Apache 2.0, de-duplicated and re-split by the project. Inference: ONNX Runtime Web (WebAssembly, single thread).
+  </div>
+</footer>
+
+<script src="ort.wasm.min.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const pct = (p, d = 1) => (p * 100).toFixed(d) + "%";
+const fmtMs = (v) => (v == null ? "—" : v >= 1000 ? (v / 1000).toFixed(2) + " s" : v.toFixed(v < 10 ? 1 : 0) + " ms");
+const MB = (b) => (b / 1e6).toFixed(1) + " MB";
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("av." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("av." + k, JSON.stringify(v)); } catch {} },
+};
+
+let D = null;
+const sessions = {}, dense = {}, loading = {};
+const state = { model: store.get("model", "efficientnet_b0"), img: null, imgName: "", score: store.get("score", { r: 0, you: 0, ai: 0, streak: 0, best: 0 }), lastResult: null };
+
+/* ---------- routing ---------- */
+const VIEWS = ["studio", "live", "batch", "robustness", "challenge", "models", "parts"];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "studio";
+  VIEWS.forEach((x) => $("#v-" + x).classList.toggle("on", x === v));
+  document.querySelectorAll("nav.tabs a").forEach((a) => (a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  if (v === "challenge" && D && !quiz.round) newRound();
+  if (v !== "live" && typeof stopLive === "function") stopLive();
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+
+/* ---------- model loading ---------- */
+async function fetchWithProgress(url, total, onp) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("Could not download " + url + " (" + r.status + ")");
+  if (!r.body) return new Uint8Array(await r.arrayBuffer());
+  const reader = r.body.getReader();
+  const parts = [];
+  let got = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    got += value.length;
+    onp && onp(got, total);
+  }
+  const out = new Uint8Array(got);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+function b64bytes(u8) {
+  const s = atob(new TextDecoder().decode(u8));
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+async function getModel(id, onp) {
+  if (sessions[id]) return sessions[id];
+  if (loading[id]) return loading[id];
+  const m = D.models[id];
+  loading[id] = (async () => {
+    ort.env.wasm.numThreads = 1;
+    ort.env.wasm.wasmPaths = new URL("./", location.href).href;
+    const raw = await fetchWithProgress(m.file, m.bytes, onp);
+    const bytes = b64bytes(raw);
+    const wraw = await fetchWithProgress(m.dense);
+    const wb = b64bytes(wraw);
+    dense[id] = new Float32Array(wb.buffer, wb.byteOffset, wb.byteLength / 4);
+    const s = await ort.InferenceSession.create(bytes, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+    sessions[id] = s;
+    return s;
+  })();
+  try { return await loading[id]; } finally { delete loading[id]; }
+}
+
+/* ---------- preprocessing + inference ---------- */
+function squash(src, size) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.imageSmoothingEnabled = true;
+  x.imageSmoothingQuality = "high";
+  x.drawImage(src, 0, 0, size, size);
+  return c;
+}
+function tensorFrom(canvas, mode) {
+  const size = canvas.width;
+  const px = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, size, size).data;
+  const f = new Float32Array(size * size * 3);
+  const k = mode === "scale_0_1" ? 1 / 255 : 1;
+  for (let i = 0, j = 0; i < px.length; i += 4) { f[j++] = px[i] * k; f[j++] = px[i + 1] * k; f[j++] = px[i + 2] * k; }
+  return new ort.Tensor("float32", f, [1, size, size, 3]);
+}
+async function classify(id, src) {
+  const m = D.models[id];
+  const s = await getModel(id);
+  const t0 = performance.now();
+  const input = tensorFrom(squash(src, m.image_size), m.mode);
+  const t1 = performance.now();
+  const out = await s.run({ [s.inputNames[0]]: input });
+  const t2 = performance.now();
+  const probs = Array.from(out[m.probs_output].data);
+  const conv = out[m.conv_output];
+  return { probs, conv: conv.data, dims: conv.dims, pre: t1 - t0, inf: t2 - t1 };
+}
+const argmax = (a) => a.reduce((bi, v, i) => (v > a[bi] ? i : bi), 0);
+function topk(p, k) { return p.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, k); }
+function uncertain(p) {
+  const [a, b] = topk(p, 2);
+  const { min_confidence: mc, min_margin: mm } = D.inference;
+  if (a[0] < mc) return `Top confidence is ${pct(a[0], 0)}, below the ${pct(mc, 0)} threshold. The photo may show a part outside the 50 classes, several parts, or an unclear view.`;
+  if (a[0] - b[0] < mm) return `The top two classes are only ${pct(a[0] - b[0], 0)} apart, so the model cannot separate them reliably.`;
+  return null;
+}
+
+/* ---------- class activation map ---------- */
+// The network ends conv -> global average pool -> dense softmax, so Grad-CAM for class c
+// reduces exactly to ReLU(sum_k W[k,c] * A_k): the gradient of the class score with respect
+// to every feature map cell is W[k,c] / (h*w).
+function cam(res, id, c) {
+  const [, h, w, K] = res.dims;
+  const W = dense[id];
+  const C = D.models[id].dense_shape[1];
+  const out = new Float32Array(h * w);
+  let peak = 0;
+  for (let p = 0; p < h * w; p++) {
+    let s = 0;
+    const base = p * K;
+    for (let k = 0; k < K; k++) s += res.conv[base + k] * W[k * C + c];
+    out[p] = s > 0 ? s : 0;
+    if (out[p] > peak) peak = out[p];
+  }
+  if (peak > 0) for (let p = 0; p < out.length; p++) out[p] /= peak;
+  return { map: out, h, w };
+}
+function turbo(x) {
+  const r = 34.61 + x * (1172.33 + x * (-10793.56 + x * (33300.12 + x * (-38394.49 + x * 14825.05))));
+  const g = 23.31 + x * (557.33 + x * (1225.33 + x * (-3574.96 + x * (-1073.77 + x * 707.56))));
+  const b = 27.2 + x * (3211.1 + x * (-15327.97 + x * (27814 + x * (-22569.18 + x * 6838.66))));
+  const cl = (v) => Math.max(0, Math.min(255, v));
+  return [cl(r), cl(g), cl(b)];
+}
+function upsample(m, W, H) {
+  const out = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    const fy = Math.min(m.h - 1, Math.max(0, ((y + 0.5) * m.h) / H - 0.5));
+    const y0 = Math.floor(fy), y1 = Math.min(m.h - 1, y0 + 1), wy = fy - y0;
+    for (let x = 0; x < W; x++) {
+      const fx = Math.min(m.w - 1, Math.max(0, ((x + 0.5) * m.w) / W - 0.5));
+      const x0 = Math.floor(fx), x1 = Math.min(m.w - 1, x0 + 1), wx = fx - x0;
+      const a = m.map[y0 * m.w + x0], b = m.map[y0 * m.w + x1], c = m.map[y1 * m.w + x0], d = m.map[y1 * m.w + x1];
+      out[y * W + x] = (a * (1 - wx) + b * wx) * (1 - wy) + (c * (1 - wx) + d * wx) * wy;
+    }
+  }
+  return out;
+}
+function describe(m) {
+  let n = 0, cy = 0, cx = 0, tw = 0;
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+    const v = m.map[y * m.w + x];
+    if (v >= 0.5) { n++; cy += v * (y + 0.5); cx += v * (x + 0.5); tw += v; }
+  }
+  if (!n) return "No region stood out for this class.";
+  cy /= tw * m.h; cx /= tw * m.w;
+  const area = n / (m.h * m.w);
+  const vert = cy < 0.36 ? "upper" : cy > 0.64 ? "lower" : "middle";
+  const hor = cx < 0.36 ? "left" : cx > 0.64 ? "right" : "centre";
+  const region = vert === "middle" && hor === "centre" ? "centre" : (vert + " " + hor).replace("middle ", "");
+  const spread = area < 0.15 ? "a compact area" : area > 0.4 ? "a broad area" : "a moderate area";
+  return `The strongest evidence sits in ${spread} at the ${region} of the photo, covering ${pct(area, 0)} of it.`;
+}
+
+/* ---------- studio ---------- */
+const drop = $("#drop"), preview = $("#preview");
+function setImage(blobOrUrl, name) {
+  const url = typeof blobOrUrl === "string" ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+  const img = new Image();
+  img.onload = () => {
+    if (state.img && state.img.src.startsWith("blob:")) URL.revokeObjectURL(state.img.src);
+    state.img = img;
+    state.imgName = name;
+    preview.src = url;
+    preview.hidden = false;
+    $("#hint").hidden = true;
+    $("#analyse").disabled = false;
+    $("#out").innerHTML = '<div class="empty">Ready. Press Analyse photo.</div>';
+    document.querySelectorAll(".samples button").forEach((b) => b.classList.toggle("on", b.dataset.f === url));
+  };
+  img.onerror = () => showError("This file could not be read as an image. Use JPG, PNG or WEBP.");
+  img.src = url;
+}
+function acceptFile(f) {
+  if (!f) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return showError(`Unsupported file type ${f.type || "(unknown)"}. Use JPG, PNG or WEBP.`);
+  if (f.size > 8e6) return showError(`File is ${MB(f.size)}; the limit is 8 MB.`);
+  setImage(f, f.name || "pasted image");
+}
+function showError(msg) { $("#out").innerHTML = `<div class="err" role="alert">${esc(msg)}</div>`; }
+$("#browse").onclick = (e) => { e.stopPropagation(); $("#file").click(); };
+drop.onclick = () => { if (!state.img) $("#file").click(); };
+drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#file").click(); } };
+$("#file").onchange = (e) => acceptFile(e.target.files[0]);
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); acceptFile(e.dataTransfer.files[0]); };
+addEventListener("paste", (e) => {
+  const it = Array.from(e.clipboardData?.items || []).find((i) => i.type.startsWith("image/"));
+  if (it) { e.preventDefault(); acceptFile(it.getAsFile()); if (location.hash !== "#robustness") location.hash = "#studio"; }
+});
+
+function renderChips() {
+  $("#chips").innerHTML = D.browser_models.map((id) => {
+    const m = D.models[id];
+    return `<button class="chip" type="button" data-id="${id}" aria-pressed="${id === state.model}"><b>${esc(m.name)}</b><span>${pct(m.metrics.test_accuracy)} test accuracy · ${MB(m.bytes * 0.75)}</span></button>`;
+  }).join("");
+  document.querySelectorAll("#chips .chip").forEach((b) => (b.onclick = () => { state.model = b.dataset.id; store.set("model", state.model); renderChips(); }));
+  chipsInto($("#bchips"), state.model, (id) => { state.model = id; store.set("model", id); renderChips(); });
+}
+
+async function ensureLoaded(id) {
+  if (sessions[id]) return;
+  const prog = $("#prog"), bar = prog.firstElementChild, note = $("#loadnote");
+  prog.style.display = "block";
+  try {
+    await getModel(id, (got, total) => {
+      bar.style.width = Math.min(100, (got / total) * 100) + "%";
+      note.textContent = `Downloading ${D.models[id].name}: ${MB(got)} of ${MB(total)}`;
+    });
+    note.textContent = `${D.models[id].name} is loaded and stays in memory for this visit.`;
+    renderChips();
+  } finally { prog.style.display = "none"; }
+}
+
+$("#analyse").onclick = async () => {
+  if (!state.img) return;
+  const id = state.model;
+  const btn = $("#analyse");
+  btn.disabled = true;
+  drop.classList.add("busy");
+  try {
+    btn.textContent = "Loading model…";
+    await ensureLoaded(id);
+    btn.textContent = "Analysing…";
+    const res = await classify(id, state.img);
+    const t = performance.now();
+    const top = topk(res.probs, 5);
+    const c = cam(res, id, top[0][1]);
+    const camMs = performance.now() - t;
+    state.lastResult = { id, res, top, c, camMs };
+    renderResult();
+  } catch (e) {
+    showError("Analysis failed: " + (e && e.message ? e.message : e));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Analyse photo";
+    drop.classList.remove("busy");
+  }
+};
+
+function renderResult() {
+  const { id, res, top, c, camMs } = state.lastResult;
+  const m = D.models[id];
+  const best = D.classes[top[0][1]];
+  const warn = uncertain(res.probs);
+  $("#out").innerHTML = `
+    <div class="panel"><h2>Result</h2><div class="pad stack" style="gap:16px">
+      ${warn ? `<div class="warn" role="alert"><b>Uncertain prediction.</b> ${esc(warn)} Treat the label below as a guess.</div>` : ""}
+      <div class="row" style="justify-content:space-between;align-items:end">
+        <div><div class="label">${esc(best.system_label)}</div><div class="big">${esc(best.name)}</div></div>
+        <div style="text-align:right"><div class="label">Confidence</div><div class="conf" style="${warn ? "color:var(--amb)" : ""}">${pct(top[0][0])}</div></div>
+      </div>
+      <div><div class="label" style="margin-bottom:8px">Top 5 of 50 classes</div><div class="bars">${top.map(([p, i], n) => `
+        <div class="b"><span class="mono note">${n + 1}</span><span class="t"><i style="width:${(p * 100).toFixed(2)}%"></i><span>${esc(D.classes[i].name)}</span></span><span class="n">${pct(p, 2)}</span></div>`).join("")}</div></div>
+      <div class="stats">
+        <div><span>Model</span><b style="font:500 14px Archivo">${esc(m.name)}</b></div>
+        <div><span>Inference</span><b>${fmtMs(res.inf)}</b></div>
+        <div><span>Heat map</span><b>${fmtMs(camMs)}</b></div>
+        <div><span>Input</span><b>${m.image_size}×${m.image_size}</b></div>
+      </div>
+      <p class="note" style="margin:0">Measured in this browser on your device. Identification only: this does not assess wear, damage or safety.</p>
+    </div></div>
+    <div class="panel"><h2>Where the model looked</h2><div class="pad stack" style="gap:12px">
+      <div class="row" style="justify-content:space-between">
+        <div class="seg" role="group" aria-label="Explanation method" id="meth"><button type="button" data-m="cam" aria-pressed="true">Grad-CAM</button><button type="button" data-m="occ" aria-pressed="false">Occlusion test</button></div>
+        <span class="note" id="occstat"></span>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <div class="seg" role="group" aria-label="View">${["Overlay", "Heat map", "Photo"].map((v, i) => `<button type="button" data-v="${i}" aria-pressed="${i === 0}">${v}</button>`).join("")}</div>
+        <label class="row note" style="gap:8px;flex:1;max-width:260px">Opacity <input type="range" id="op" min="0" max="1" step="0.05" value="0.45" aria-label="Heat map opacity"></label>
+      </div>
+      <div class="camwrap"><canvas id="camc"></canvas></div>
+      <div class="prog" id="occprog" style="margin:0"><i></i></div>
+      <div class="row" id="camcls" style="gap:6px">${top.map(([p, i], n) => `<button class="btn" type="button" data-c="${i}" style="min-height:36px;font-size:13px;${n === 0 ? "border-color:var(--sig)" : ""}">${esc(D.classes[i].name)}</button>`).join("")}</div>
+      <p class="note" id="camtxt" style="margin:0">${esc(describe(c))} Layer: <span class="mono">${esc(m.gradcam_layer)}</span>.</p>
+    </div></div>
+    <div class="panel" id="second"><h2>Second opinion</h2><div class="pad stack" style="gap:12px">
+      <p class="note" style="margin:0">Run all three in-browser models on this photo and see whether they agree. On the 919 test photos, the three agreed on ${pct(D.consensus.all_agree_fraction, 0)} of them and were right ${pct(D.consensus.accuracy_when_all_agree)} of the time when they did; when they split, the averaged answer was right only ${pct(D.consensus.accuracy_when_split, 0)} of the time.</p>
+      <div><button class="btn" type="button" id="cmp">Compare all three models</button></div>
+      <div id="cmpout"></div>
+    </div></div>
+    <div class="panel"><h2>About this part</h2><dl class="pad facts2" style="margin:0">
+      <div><dt>What it is</dt><dd>${esc(best.description)}</dd></div>
+      <div><dt>What it does</dt><dd>${esc(best.function)}</dd></div>
+      <div><dt>Where to find it</dt><dd>${esc(best.location)}</dd></div>
+      <div><dt>Maintenance</dt><dd>${esc(best.maintenance)}</dd></div>
+    </dl></div>`;
+  let view = 0, cls = top[0][1], cm = c, method = "cam";
+  const occCache = {};
+  const camText = () => `${esc(describe(cm))} Showing evidence for <b>${esc(D.classes[cls].name)}</b> (${pct(res.probs[cls], 2)}).`;
+  const draw = () => drawCam(cm, view, +$("#op").value);
+  const refresh = async () => {
+    if (method === "cam") {
+      cm = cam(res, id, cls);
+      $("#camtxt").innerHTML = camText() + ` Grad-CAM reads the last convolutional layer, <span class="mono">${esc(m.gradcam_layer)}</span>.`;
+      $("#occstat").textContent = "";
+      return draw();
+    }
+    if (!occCache[cls]) {
+      const btns = document.querySelectorAll("#meth button, #camcls button");
+      btns.forEach((b) => (b.disabled = true));
+      const bar = $("#occprog");
+      bar.style.display = "block";
+      try {
+        occCache[cls] = await occlusion(id, state.img, cls, 7, (k, n) => { bar.firstElementChild.style.width = (k / n) * 100 + "%"; $("#occstat").textContent = `Running ${k} of ${n} masked copies…`; });
+      } catch (e) { $("#camtxt").textContent = "Occlusion test failed: " + (e.message || e); return; }
+      finally { bar.style.display = "none"; btns.forEach((b) => (b.disabled = false)); }
+    }
+    const o = occCache[cls];
+    cm = o;
+    const r = pearson(upsample(cam(res, id, cls), o.w, o.h), o.map);
+    $("#occstat").textContent = `${o.n} inferences in ${fmtMs(o.ms)}`;
+    $("#camtxt").innerHTML = `${esc(describe(o))} A grey square was slid over a ${o.w}×${o.h} grid; colour shows how far the model's score for ${esc(D.classes[cls].name)} fell when each area was hidden. Hiding the most important area cut that score by ${pct(o.maxDrop, 0)}; ${pct(o.pmin, 1) === pct(o.p0, 1) ? `the probability stayed at ${pct(o.p0, 1)} throughout, so the model still recognised the part with any one area hidden. ` : `the probability went from ${pct(o.p0, 1)} down to ${pct(o.pmin, 1)} at worst. `}` +
+      (o.maxDrop < 0.1 ? "No single area matters much: the evidence is spread across the part. " : "") +
+      `Agreement with Grad-CAM: r = ${r.toFixed(2)}${r > 0.5 ? ", the two methods point to the same area." : r > 0.2 ? ", partly the same area." : ", they disagree, so read either map with care."}`;
+    draw();
+  };
+  document.querySelectorAll("#meth button").forEach((b) => (b.onclick = () => {
+    method = b.dataset.m;
+    document.querySelectorAll("#meth button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    refresh();
+  }));
+  $("#cmp").onclick = () => compareModels();
+  document.querySelectorAll(".seg button[data-v]").forEach((b) => (b.onclick = () => {
+    view = +b.dataset.v;
+    document.querySelectorAll(".seg button[data-v]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    draw();
+  }));
+  $("#op").oninput = draw;
+  document.querySelectorAll("#camcls button").forEach((b) => (b.onclick = () => {
+    cls = +b.dataset.c;
+    document.querySelectorAll("#camcls button").forEach((x) => (x.style.borderColor = x === b ? "var(--sig)" : ""));
+    refresh();
+  }));
+  draw();
+}
+
+function drawCam(c, view, alpha) {
+  const img = state.img, cv = $("#camc");
+  const scale = Math.min(1, 720 / Math.max(img.naturalWidth, img.naturalHeight));
+  const W = Math.max(1, Math.round(img.naturalWidth * scale)), H = Math.max(1, Math.round(img.naturalHeight * scale));
+  cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  x.drawImage(img, 0, 0, W, H);
+  if (view === 2) return;
+  const up = upsample(c, W, H);
+  const photo = x.getImageData(0, 0, W, H);
+  const d = photo.data;
+  const a = view === 1 ? 1 : alpha;
+  for (let i = 0, p = 0; p < up.length; p++, i += 4) {
+    const [r, g, b] = turbo(up[p]);
+    d[i] = d[i] * (1 - a) + r * a; d[i + 1] = d[i + 1] * (1 - a) + g * a; d[i + 2] = d[i + 2] * (1 - a) + b * a;
+  }
+  x.putImageData(photo, 0, 0);
+}
+
+/* ---------- robustness ---------- */
+const CORR = [
+  ["blur", "Motion / focus blur"], ["noise", "Sensor noise"], ["dark", "Low light"], ["bright", "Overexposure"], ["contrast", "Low contrast"],
+  ["rotate", "Rotation"], ["occlude", "Occlusion"], ["jpeg", "JPEG compression"], ["pixelate", "Low resolution"], ["mirror", "Mirror"],
+];
+function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function gaussBlur(d, w, h, sigma) {
+  const r = Math.ceil(sigma * 3), k = [];
+  let sum = 0;
+  for (let i = -r; i <= r; i++) { const v = Math.exp(-(i * i) / (2 * sigma * sigma)); k.push(v); sum += v; }
+  for (let i = 0; i < k.length; i++) k[i] /= sum;
+  const tmp = new Float32Array(w * h * 3), out = new Uint8ClampedArray(d.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) {
+    let s = 0;
+    for (let i = -r; i <= r; i++) { const xx = Math.min(w - 1, Math.max(0, x + i)); s += d[(y * w + xx) * 4 + c] * k[i + r]; }
+    tmp[(y * w + x) * 3 + c] = s;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    for (let c = 0; c < 3; c++) {
+      let s = 0;
+      for (let i = -r; i <= r; i++) { const yy = Math.min(h - 1, Math.max(0, y + i)); s += tmp[(yy * w + x) * 3 + c] * k[i + r]; }
+      out[(y * w + x) * 4 + c] = s;
+    }
+    out[(y * w + x) * 4 + 3] = 255;
+  }
+  return out;
+}
+async function corrupt(id, base, s) {
+  const N = base.width, c = document.createElement("canvas");
+  c.width = c.height = N;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  const src = base.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, N, N);
+  const d = src.data;
+  const px = (fn) => { for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) d[i + k] = fn(d[i + k], k); x.putImageData(src, 0, 0); };
+  if (id === "blur") { src.data.set(gaussBlur(d, N, N, 0.5 + 5.5 * s)); x.putImageData(src, 0, 0); }
+  else if (id === "noise") { const r = mulberry(1234), sg = 6 + 64 * s; px((v) => { const u = 1 - r(), w = r(); return v + Math.trunc(sg * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w)); }); }
+  else if (id === "dark") { const f = 1 - 0.85 * s; px((v) => Math.floor(v * f)); }
+  else if (id === "bright") { const a = 30 + 150 * s; px((v) => v + a); }
+  else if (id === "contrast") {
+    const mean = [0, 0, 0], n = d.length / 4;
+    for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) mean[k] += d[i + k] / n;
+    const f = 1 - 0.85 * s; px((v, k) => (v - mean[k]) * f + mean[k]);
+  }
+  else if (id === "rotate") { x.fillStyle = "#000"; x.fillRect(0, 0, N, N); x.translate(N / 2, N / 2); x.rotate((-(10 + 80 * s) * Math.PI) / 180); x.drawImage(base, -N / 2, -N / 2); }
+  else if (id === "occlude") { x.drawImage(base, 0, 0); const side = Math.floor(N * (0.15 + 0.45 * s)), o = Math.floor((N - side) / 2); x.fillStyle = "rgb(128,128,128)"; x.fillRect(o, o, side, side); }
+  else if (id === "jpeg") {
+    const q = Math.max(2, Math.round(40 - 37 * s));
+    const blob = await new Promise((r) => base.toBlob(r, "image/jpeg", q / 100));
+    const bm = await createImageBitmap(blob); x.drawImage(bm, 0, 0); bm.close && bm.close();
+  }
+  else if (id === "pixelate") {
+    const side = Math.max(6, Math.round(N * (0.5 - 0.44 * s)));
+    const sm = document.createElement("canvas"); sm.width = sm.height = side;
+    const sx = sm.getContext("2d"); sx.imageSmoothingQuality = "high"; sx.drawImage(base, 0, 0, side, side);
+    x.imageSmoothingEnabled = false; x.drawImage(sm, 0, 0, N, N);
+  }
+  else if (id === "mirror") { x.translate(N, 0); x.scale(-1, 1); x.drawImage(base, 0, 0); }
+  return c;
+}
+$("#sev").oninput = (e) => ($("#sevv").textContent = (+e.target.value).toFixed(2));
+$("#stress").onclick = async () => {
+  if (!state.img) {
+    const s = D.samples[1];
+    await new Promise((r) => { const i = new Image(); i.onload = () => { state.img = i; state.imgName = s.file; preview.src = s.file; preview.hidden = false; $("#hint").hidden = true; $("#analyse").disabled = false; r(); }; i.src = s.file; });
+  }
+  const id = state.model, sev = +$("#sev").value, btn = $("#stress"), out = $("#stressOut");
+  btn.disabled = true;
+  try {
+    btn.textContent = "Loading model…";
+    await getModel(id, (g, t) => (btn.textContent = `Downloading model ${MB(g)} / ${MB(t)}`));
+    btn.textContent = "Running 11 inferences…";
+    const base = squash(state.img, 224);
+    const clean = await classify(id, base);
+    const ci = argmax(clean.probs);
+    const rows = [];
+    for (const [cid, label] of CORR) {
+      const img = await corrupt(cid, base, sev);
+      const r = await classify(id, img);
+      const i = argmax(r.probs);
+      rows.push({ cid, label, i, p: r.probs[i], pc: r.probs[ci], changed: i !== ci, url: img.toDataURL("image/jpeg", 0.8) });
+    }
+    const held = rows.filter((r) => !r.changed).length;
+    out.innerHTML = `<div class="panel"><h2>${esc(D.models[id].name)} · severity ${sev.toFixed(2)}</h2>
+      <div class="pad row" style="justify-content:space-between;border-bottom:1px solid var(--line)">
+        <div class="row"><img src="${base.toDataURL("image/jpeg", 0.85)}" alt="Clean photo" style="width:72px;height:72px;object-fit:cover;border:1px solid var(--line)">
+        <div><div class="label">Clean prediction</div><div style="font-size:22px;font-weight:600;font-stretch:112%">${esc(D.classes[ci].name)}</div><div class="mono" style="color:var(--sig)">${pct(clean.probs[ci])}</div></div></div>
+        <div style="text-align:right"><div class="label">Held under stress</div><div class="mono" style="font-size:32px;color:${held === rows.length ? "var(--ok)" : held >= rows.length / 2 ? "var(--amb)" : "var(--bad)"}">${held}/${rows.length}</div></div>
+      </div>
+      <div class="vgrid">${rows.map((r) => `<div class="v"><img src="${r.url}" alt="${esc(r.label)}"><div style="flex:1">
+        <div class="row" style="justify-content:space-between;gap:6px"><b>${esc(r.label)}</b><span class="tag ${r.changed ? "bad" : "ok"}">${r.changed ? "changed" : "held"}</span></div>
+        <div style="font-size:14px;color:${r.changed ? "var(--amb)" : "var(--mute)"}">→ ${esc(D.classes[r.i].name)} <span class="mono note">${pct(r.p)}</span></div>
+        <div class="note" style="font-size:11px;margin-top:6px">P(${esc(D.classes[ci].name)}) ${pct(r.pc)}</div><div class="mini"><i style="width:${(r.pc * 100).toFixed(1)}%;background:${r.changed ? "var(--bad)" : "var(--sig)"}"></i></div>
+      </div></div>`).join("")}</div>
+      <p class="note pad" style="margin:0">The corruptions are re-implemented in your browser to mirror the server's Python versions, so pixel values can differ slightly from the benchmark below.</p></div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="err">Stress test failed: ${esc(e.message || e)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Run stress test on the current photo";
+  }
+};
+function renderBench() {
+  const R = D.robustness;
+  if (!R) { $("#bench").innerHTML = '<h2>Test-split benchmark</h2><p class="pad note">Not measured.</p>'; return; }
+  const order = ["custom_cnn", "mobilenet_v3", "efficientnet_b0", "resnet50"].filter((m) => R.models[m]);
+  $("#bench").innerHTML = `<h2>Benchmark: accuracy on all ${D.dataset.split_totals.test} test photos at severity ${R.severity}, measured on the server</h2>
+  <div class="scroll"><table><thead><tr><th>Model</th><th>Clean</th>${R.corruptions.map((c) => `<th title="${esc(c.description)}">${esc(c.label)}</th>`).join("")}</tr></thead>
+  <tbody>${order.map((m) => { const r = R.models[m]; return `<tr><td>${esc(D.models[m].name)}</td><td class="num" style="color:var(--sig)">${pct(r.clean)}</td>${R.corruptions.map((c) => { const dr = r.clean - r[c.id]; return `<td class="num ${dr > 0.2 ? "hot" : dr > 0.08 ? "mid" : ""}">${pct(r[c.id])}</td>`; }).join("")}</tr>`; }).join("")}</tbody></table></div>
+  <p class="note pad" style="margin:0">Red cells lose more than 20 points against clean accuracy, amber more than 8.</p>`;
+}
+
+/* ---------- challenge ---------- */
+const quiz = { round: null, answered: false };
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function newRound() {
+  const item = D.challenge[Math.floor(Math.random() * D.challenge.length)];
+  const opts = [item.class_id, ...(D.confusers[item.class_id] || [])];
+  const rest = shuffle(D.classes.map((c) => c.id).filter((c) => !opts.includes(c)));
+  while (opts.length < 4) opts.push(rest.pop());
+  quiz.round = { item, opts: shuffle(opts) };
+  quiz.answered = false;
+  $("#qimg").src = item.file;
+  $("#roundTitle").textContent = `Round ${state.score.r + 1} · ${D.challenge.length} test photos in the pool`;
+  $("#opts").innerHTML = quiz.round.opts.map((o, i) => `<button class="opt" type="button" data-o="${o}"><span class="mono note">${i + 1}</span>${esc(D.classes.find((c) => c.id === o).name)}<small></small></button>`).join("");
+  document.querySelectorAll(".opt").forEach((b) => (b.onclick = () => answer(b.dataset.o)));
+  $("#verdict").innerHTML = "";
+}
+async function answer(choice) {
+  if (quiz.answered || !quiz.round) return;
+  quiz.answered = true;
+  const { item, opts } = quiz.round;
+  document.querySelectorAll(".opt").forEach((b) => (b.disabled = true));
+  $("#verdict").innerHTML = '<p class="note">The model is answering…</p>';
+  const id = state.model;
+  let r, mi;
+  try {
+    await getModel(id, (g, t) => ($("#verdict").innerHTML = `<p class="note">Downloading ${esc(D.models[id].name)}: ${MB(g)} of ${MB(t)}</p>`));
+    r = await classify(id, $("#qimg"));
+    const idx = opts.map((o) => D.classes.findIndex((c) => c.id === o));
+    mi = opts[argmax(idx.map((i) => r.probs[i]))];
+  } catch (e) {
+    $("#verdict").innerHTML = `<div class="err">The model could not answer: ${esc(e.message || e)}</div>`;
+    return;
+  }
+  const top = argmax(r.probs);
+  const you = choice === item.class_id, ai = mi === item.class_id;
+  const s = state.score;
+  s.r++; s.you += you; s.ai += ai; s.streak = you ? s.streak + 1 : 0; s.best = Math.max(s.best, s.streak);
+  store.set("score", s);
+  document.querySelectorAll(".opt").forEach((b) => {
+    const o = b.dataset.o;
+    b.classList.add(o === item.class_id ? "truth" : o === choice ? "wrong" : "fade");
+    b.querySelector("small").textContent = [o === choice ? "you" : "", o === mi ? "AI" : ""].filter(Boolean).join(" · ");
+  });
+  const name = (id_) => D.classes.find((c) => c.id === id_).name;
+  $("#verdict").innerHTML = `<p style="margin:6px 0 0;color:${you ? "var(--ok)" : "var(--bad)"}">${you ? "You got it." : "Not quite: it is " + esc(name(item.class_id)) + "."}</p>
+    <p class="note" style="margin:4px 0 10px">${esc(D.models[id].name)} picked ${esc(name(mi))} ${ai ? "(correct)" : "(wrong)"}. Its top-1 over all 50 classes was ${esc(D.classes[top].name)} at ${pct(r.probs[top])}, in ${fmtMs(r.inf)}.</p>
+    <button class="btn go" type="button" id="next">Next round</button>`;
+  $("#next").onclick = newRound;
+  renderScore();
+}
+function renderScore() {
+  const s = state.score;
+  const row = (n, v, col) => `<div class="sr"><div class="row" style="justify-content:space-between"><span>${n}</span><span class="mono note">${v}/${s.r}${s.r ? " · " + pct(v / s.r, 0) : ""}</span></div><div class="t"><i style="width:${s.r ? (v / s.r) * 100 : 0}%;background:${col}"></i></div></div>`;
+  $("#score").innerHTML = `<div class="label">Scoreboard · opponent: ${esc(D.models[state.model].name)}</div>${row("You", s.you, "var(--ink)")}${row("AI", s.ai, "var(--sig)")}
+    <div class="row" style="justify-content:space-between"><span class="note">Streak <b class="mono" style="color:var(--ink)">${s.streak}</b> · best <b class="mono" style="color:var(--ink)">${s.best}</b></span>
+    <button class="btn" type="button" id="reset" style="min-height:36px">Reset</button></div>`;
+  $("#reset").onclick = () => { state.score = { r: 0, you: 0, ai: 0, streak: 0, best: 0 }; store.set("score", state.score); renderScore(); };
+}
+addEventListener("keydown", (e) => {
+  if (location.hash !== "#challenge" || e.metaKey || e.ctrlKey || e.target.tagName === "INPUT") return;
+  const n = +e.key;
+  if (!quiz.answered && n >= 1 && n <= 4 && quiz.round) answer(quiz.round.opts[n - 1]);
+  else if (quiz.answered && e.key === "Enter") newRound();
+});
+
+/* ---------- models ---------- */
+const COL = { custom_cnn: "#aab2bb", mobilenet_v3: "#4fd8e8", efficientnet_b0: "#ff8a3d", resnet50: "#6fdc8c", ensemble: "#e6e1d6" };
+function renderModels() {
+  const ids = ["custom_cnn", "mobilenet_v3", "efficientnet_b0", "resnet50", "ensemble"].filter((m) => D.models[m]);
+  const ds = D.dataset;
+  const single = ids.filter((m) => m !== "ensemble").sort((a, b) => D.models[b].metrics.test_accuracy - D.models[a].metrics.test_accuracy)[0];
+  $("#mtitle").textContent = `${D.models[single].name} is the most accurate single model at ${pct(D.models[single].metrics.test_accuracy)}`;
+  $("#dsfacts").innerHTML = `<div><b>${ds.split_totals.train.toLocaleString()}</b><span>training photos</span></div><div><b>${ds.split_totals.test}</b><span>test photos, never trained on</span></div><div><b>${ds.near_duplicate_pairs}</b><span>near-duplicate pairs removed before splitting</span></div>`;
+  $("#mtable").innerHTML = `<thead><tr><th>Model</th><th>Test acc.</th><th>Top-5</th><th>Macro F1</th><th>Params</th><th>Size</th><th>CPU latency p50</th><th>Training</th><th>Where it runs</th></tr></thead><tbody>${ids.map((id) => {
+    const m = D.models[id], x = m.metrics;
+    return `<tr><td><i style="display:inline-block;width:9px;height:9px;background:${COL[id]};margin-right:8px"></i>${esc(m.name)}</td><td class="num">${pct(x.test_accuracy)}</td><td class="num">${pct(x.top5_accuracy)}</td><td class="num" style="color:var(--sig)">${x.macro_f1.toFixed(3)}</td><td class="num">${(x.params_total / 1e6).toFixed(2)}M</td><td class="num">${x.model_size_mb} MB</td><td class="num">${fmtMs(x.latency.median_ms)}</td><td class="num">${x.train_seconds != null ? (x.train_seconds / 60).toFixed(1) + " min" : "—"}</td><td>${m.in_browser ? '<span style="color:var(--ok)">here and on the server</span>' : "server only"}</td></tr>`;
+  }).join("")}</tbody>`;
+  const ens = D.models.ensemble;
+  $("#mnote").textContent = `Test split: ${ds.split_totals.test} photos, ${ds.num_classes} classes. Latency is one photo at a time on a 4-vCPU server without a GPU, median of 40 runs. ResNet50 (95 MB) is too large to ship to a browser, so it runs on the full app's server only.` + (ens ? ` The ensemble averages ${ens.metrics.members.length} models' probabilities; the combination was chosen on the validation split, then measured once on the test split.` : "");
+  const lo = 0.7;
+  $("#accbars").innerHTML = ids.map((id) => { const v = D.models[id].metrics.test_accuracy; return `<div class="hb"><span>${esc(D.models[id].name.replace(/ \(.*\)/, id === "ensemble" ? " (ensemble)" : ""))}</span><span class="t"><i style="width:${((v - lo) / (1 - lo)) * 100}%;background:${COL[id]}"></i></span><span class="n">${pct(v)}</span></div>`; }).join("") + `<p class="note" style="margin:0">Axis starts at 70%.</p>`;
+  const maxL = Math.max(...ids.map((id) => D.models[id].metrics.latency.median_ms));
+  $("#latbars").innerHTML = ids.map((id) => { const v = D.models[id].metrics.latency.median_ms; return `<div class="hb"><span>${esc(D.models[id].name.replace(/ \(.*\)/, id === "ensemble" ? " (ensemble)" : ""))}</span><span class="t"><i style="width:${(v / maxL) * 100}%;background:${COL[id]}"></i></span><span class="n">${fmtMs(v)}</span></div>`; }).join("");
+  $("#otable").innerHTML = `<thead><tr><th>Model</th><th>Keras accuracy</th><th>ONNX accuracy</th><th>Same top-1 as Keras</th><th>Largest probability gap</th><th>Download</th></tr></thead><tbody>${D.browser_models.map((id) => {
+    const m = D.models[id], o = m.onnx_check;
+    return `<tr><td>${esc(m.name)}</td><td class="num">${pct(o.keras_test_accuracy, 2)}</td><td class="num">${pct(o.onnx_test_accuracy, 2)}</td><td class="num">${pct(o.top1_agreement_with_keras, 2)}</td><td class="num">${o.max_abs_prob_diff.toExponential(1)}</td><td class="num">${MB(m.bytes)}</td></tr>`;
+  }).join("")}</tbody>`;
+  $("#seltable").innerHTML = `<thead><tr><th>Model</th><th>Flagged uncertain</th><th>Accuracy when not flagged</th><th>Accuracy when flagged</th></tr></thead><tbody>${ids.map((id) => {
+    const s = D.models[id].metrics.selective_prediction;
+    return `<tr><td>${esc(D.models[id].name)}</td><td class="num">${pct(s.flagged_uncertain_fraction)}</td><td class="num" style="color:var(--ok)">${s.accuracy_on_confident != null ? pct(s.accuracy_on_confident) : "—"}</td><td class="num" style="color:var(--amb)">${s.accuracy_on_uncertain != null ? pct(s.accuracy_on_uncertain) : "—"}</td></tr>`;
+  }).join("")}</tbody><caption style="caption-side:bottom;text-align:left;padding-top:10px" class="note">A result is flagged when the top confidence is below ${pct(D.inference.min_confidence, 0)} or the top two classes are within ${pct(D.inference.min_margin, 0)}. Flagged answers are far less reliable, which is what the flag is for.</caption>`;
+}
+
+/* ---------- parts ---------- */
+function renderParts() {
+  const q = $("#q").value.trim().toLowerCase();
+  const sys = Object.entries(D.systems);
+  const hits = D.classes.filter((c) => !q || (c.name + " " + c.system_label + " " + c.description).toLowerCase().includes(q));
+  $("#partsOut").innerHTML = hits.length ? sys.map(([k, label]) => {
+    const list = hits.filter((c) => c.system === k);
+    return list.length ? `<div><h2 style="margin:0 0 10px">${esc(label)} · ${list.length}</h2><div class="parts">${list.map((c) => `<button class="part" type="button" data-id="${c.id}"><b>${esc(c.name)}</b><p>${esc(c.description)}</p></button>`).join("")}</div></div>` : "";
+  }).join("") : '<div class="empty">No part matches that search.</div>';
+  document.querySelectorAll(".part").forEach((b) => (b.onclick = () => openPart(b.dataset.id)));
+}
+function openPart(id) {
+  const c = D.classes.find((x) => x.id === id);
+  const m = D.models.efficientnet_b0;
+  const dlg = $("#dlg");
+  dlg.innerHTML = `<div class="row" style="justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)"><span class="label">${esc(c.system_label)}</span><button class="btn" type="button" id="dlgx" style="min-height:36px">Close</button></div>
+    <div class="pad stack" style="gap:12px"><div class="big" style="font-size:30px">${esc(c.name)}</div>
+    <dl class="facts2" style="margin:0"><div><dt>What it is</dt><dd>${esc(c.description)}</dd></div><div><dt>What it does</dt><dd>${esc(c.function)}</dd></div><div><dt>Where to find it</dt><dd>${esc(c.location)}</dd></div><div><dt>Maintenance</dt><dd>${esc(c.maintenance)}</dd></div>
+    <div><dt>Test-split F1 by model</dt><dd class="mono" style="font-size:13px">${["custom_cnn", "mobilenet_v3", "efficientnet_b0", "resnet50", "ensemble"].filter((k) => D.models[k] && D.models[k].per_class).map((k) => `${esc(k === "ensemble" ? "Ensemble" : D.models[k].name)} ${D.models[k].per_class[id].f1.toFixed(2)}`).join(" · ")}</dd></div>
+    <div><dt>Most often confused with (EfficientNetB0, test split)</dt><dd>${(D.confusers[id] || []).map((x) => esc(D.classes.find((k) => k.id === x).name)).join(", ") || "nothing: no test errors involve this class"}</dd></div></dl></div>`;
+  $("#dlgx").onclick = () => dlg.close();
+  dlg.showModal();
+}
+$("#q").oninput = renderParts;
+
+
+/* ---------- occlusion sensitivity ---------- */
+// Independent check on Grad-CAM: hide one area at a time with a grey square, run the
+// network again and measure how far the class score falls. Every value is a real forward
+// pass. The score is the pre-softmax logit (pooled features x dense weights; the bias
+// cancels in the difference), because softmax saturates at 100% on confident photos.
+function classScore(res, id, c) {
+  const [, h, w, K] = res.dims, W = dense[id], C = D.models[id].dense_shape[1];
+  let s = 0;
+  for (let p = 0; p < h * w; p++) for (let k = 0; k < K; k++) s += res.conv[p * K + k] * W[k * C + c];
+  return s / (h * w);
+}
+async function occlusion(id, src, cls, G, onp) {
+  const m = D.models[id], N = m.image_size;
+  const base = squash(src, N);
+  const t0 = performance.now();
+  const r0 = await classify(id, base);
+  const s0 = classScore(r0, id, cls), p0 = r0.probs[cls];
+  let pmin = p0;
+  const map = new Float32Array(G * G), step = N / G, side = Math.round(step * 2);
+  const c = document.createElement("canvas");
+  c.width = c.height = N;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  let maxDrop = 0;
+  for (let gy = 0; gy < G; gy++) for (let gx = 0; gx < G; gx++) {
+    x.drawImage(base, 0, 0);
+    x.fillStyle = "rgb(128,128,128)";
+    x.fillRect(Math.round((gx + 0.5) * step - side / 2), Math.round((gy + 0.5) * step - side / 2), side, side);
+    const r = await classify(id, c);
+    if (r.probs[cls] < pmin) pmin = r.probs[cls];
+    const d = Math.max(0, s0 - classScore(r, id, cls));
+    map[gy * G + gx] = d;
+    if (d > maxDrop) maxDrop = d;
+    onp && onp(gy * G + gx + 1, G * G);
+  }
+  const norm = new Float32Array(G * G);
+  if (maxDrop > 0) for (let i = 0; i < map.length; i++) norm[i] = map[i] / maxDrop;
+  return { map: norm, h: G, w: G, p0, pmin, maxDrop: s0 > 0 ? maxDrop / s0 : 0, n: G * G + 1, ms: performance.now() - t0 };
+}
+function pearson(a, b) {
+  const n = a.length;
+  let ma = 0, mb = 0;
+  for (let i = 0; i < n; i++) { ma += a[i] / n; mb += b[i] / n; }
+  let sab = 0, saa = 0, sbb = 0;
+  for (let i = 0; i < n; i++) { const da = a[i] - ma, db = b[i] - mb; sab += da * db; saa += da * da; sbb += db * db; }
+  return saa && sbb ? sab / Math.sqrt(saa * sbb) : 0;
+}
+
+/* ---------- second opinion ---------- */
+async function compareModels() {
+  const btn = $("#cmp"), out = $("#cmpout");
+  btn.disabled = true;
+  try {
+    const rows = [];
+    for (const id of D.browser_models) {
+      btn.textContent = `Running ${D.models[id].name}…`;
+      await ensureLoaded(id);
+      const r = state.lastResult && state.lastResult.id === id ? state.lastResult.res : await classify(id, state.img);
+      rows.push({ id, r, i: argmax(r.probs) });
+    }
+    const avg = rows[0].r.probs.map((_, k) => rows.reduce((s, x) => s + x.r.probs[k], 0) / rows.length);
+    const top = topk(avg, 3);
+    const labels = new Set(rows.map((x) => x.i));
+    const C = D.consensus;
+    const verdict = labels.size === 1
+      ? `<div class="verdict ok">All three models say <b>${esc(D.classes[rows[0].i].name)}</b>. On the test split, unanimous answers were right ${pct(C.accuracy_when_all_agree)} of the time.</div>`
+      : `<div class="verdict mid">The models disagree (${labels.size} different answers). On the test split, the averaged answer was right only ${pct(C.accuracy_when_split, 0)} of the time in cases like this, so take a clearer photo or check by eye.</div>`;
+    out.innerHTML = `<div class="stack" style="gap:12px">${verdict}
+      <div class="agree">${rows.map((x) => `<div><span class="label">${esc(D.models[x.id].name)}</span><b>${esc(D.classes[x.i].name)}</b><span class="mono" style="color:var(--sig)">${pct(x.r.probs[x.i])}</span> <span class="mono note">${fmtMs(x.r.inf)}</span></div>`).join("")}</div>
+      <div><div class="label" style="margin-bottom:8px">Average of the three (consensus)</div><div class="bars">${top.map(([p, i], n) => `<div class="b"><span class="mono note">${n + 1}</span><span class="t"><i style="width:${(p * 100).toFixed(2)}%"></i><span>${esc(D.classes[i].name)}</span></span><span class="n">${pct(p, 1)}</span></div>`).join("")}</div></div>
+      <p class="note" style="margin:0">The consensus scored ${pct(C.test_accuracy)} on the ${C.test_images} test photos, against ${pct(D.models.efficientnet_b0.metrics.test_accuracy)} for EfficientNetB0 alone: its real value is the agreement signal, not extra accuracy.</p></div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="err">Comparison failed: ${esc(e.message || e)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Compare all three models";
+  }
+}
+
+/* ---------- shared model chips ---------- */
+function chipsInto(el, current, onPick) {
+  el.innerHTML = D.browser_models.map((id) => {
+    const m = D.models[id];
+    return `<button class="chip" type="button" data-id="${id}" aria-pressed="${id === current}"><b>${esc(m.name)}</b><span>${pct(m.metrics.test_accuracy)} · ${MB(m.bytes * 0.75)}${sessions[id] ? " · loaded" : ""}</span></button>`;
+  }).join("");
+  el.querySelectorAll(".chip").forEach((b) => (b.onclick = () => onPick(b.dataset.id)));
+}
+
+/* ---------- live camera ---------- */
+const live = { stream: null, run: false, facing: "environment", model: store.get("liveModel", "mobilenet_v3"), ema: null, last: null, times: [], frames: 0, t0: 0, raf: 0 };
+function renderLiveChips() { chipsInto($("#lchips"), live.model, (id) => { live.model = id; live.ema = null; store.set("liveModel", id); renderLiveChips(); }); }
+function stopLive() {
+  live.run = false;
+  cancelAnimationFrame(live.raf);
+  if (live.stream) live.stream.getTracks().forEach((t) => t.stop());
+  live.stream = null;
+  const v = $("#lvideo");
+  if (v) v.srcObject = null;
+  if ($("#lstart")) { $("#lstart").textContent = "Start camera"; $("#lflip").disabled = $("#lsnap").disabled = true; }
+}
+async function startLive() {
+  const note = $("#lnote");
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+    note.innerHTML = '<span style="color:var(--bad)">This browser, or the page it is embedded in, does not allow camera access.</span> Use Studio with a photo instead, or open the page in its own tab.';
+    return;
+  }
+  $("#lstart").disabled = true;
+  try {
+    $("#lstart").textContent = "Loading model…";
+    await getModel(live.model, (g, t) => ($("#lstart").textContent = `Downloading ${MB(g)} / ${MB(t)}`));
+    renderLiveChips();
+    $("#lstart").textContent = "Waiting for camera…";
+    live.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: live.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    const v = $("#lvideo");
+    v.srcObject = live.stream;
+    await v.play();
+    $("#lempty").hidden = true; $("#lcanvas").hidden = false; $("#lhud").hidden = false;
+    $("#lflip").disabled = $("#lsnap").disabled = false;
+    $("#lstart").textContent = "Stop camera";
+    note.textContent = `Running ${D.models[live.model].name} on every frame it can keep up with.`;
+    live.run = true; live.ema = null; live.times = []; live.frames = 0; live.t0 = performance.now();
+    inferLoop();
+    drawLoop();
+  } catch (e) {
+    stopLive();
+    const why = e && e.name === "NotAllowedError" ? "Camera access was refused or is not available here. If you have just allowed it, press Start camera again." : e && e.name === "NotFoundError" ? "No camera was found on this device." : "The camera could not start: " + (e.message || e);
+    note.innerHTML = `<span style="color:var(--bad)">${esc(why)}</span> Studio still works with photos.`;
+  } finally { $("#lstart").disabled = false; }
+}
+async function inferLoop() {
+  const v = $("#lvideo");
+  while (live.run) {
+    if (v.readyState >= 2 && v.videoWidth) {
+      const id = live.model;
+      try {
+        const r = await classify(id, v);
+        if (!live.run) break;
+        const a = 0.35;
+        live.ema = $("#lsmooth").checked && live.ema && live.ema.length === r.probs.length ? live.ema.map((p, k) => p * (1 - a) + r.probs[k] * a) : r.probs.slice();
+        const top = topk(live.ema, 5);
+        live.last = { id, r, top, c: $("#lcam").checked ? cam(r, id, top[0][1]) : null };
+        live.times.push(r.inf); if (live.times.length > 30) live.times.shift();
+        live.frames++;
+        updateLiveUI();
+      } catch (e) { $("#lnote").textContent = "Inference failed: " + (e.message || e); stopLive(); break; }
+    }
+    await new Promise((res) => setTimeout(res, 0));
+  }
+}
+function updateLiveUI() {
+  const { top } = live.last;
+  const warn = uncertain(live.ema);
+  $("#lname").textContent = D.classes[top[0][1]].name;
+  $("#lname").style.color = warn ? "var(--amb)" : "";
+  $("#lconf").textContent = pct(top[0][0]);
+  $("#lconf").style.color = warn ? "var(--amb)" : "var(--sig)";
+  $("#lbars").innerHTML = top.map(([p, i], n) => `<div class="b"><span class="mono note">${n + 1}</span><span class="t"><i style="width:${(p * 100).toFixed(2)}%"></i><span>${esc(D.classes[i].name)}</span></span><span class="n">${pct(p, 1)}</span></div>`).join("") + (warn ? `<p class="note" style="margin:6px 0 0;color:var(--amb)">Uncertain: ${esc(warn)}</p>` : "");
+  const t = live.times.slice().sort((a, b) => a - b);
+  const fps = live.frames / ((performance.now() - live.t0) / 1000);
+  $("#lstats").innerHTML = `<div><span>Model</span><b style="font:500 14px Archivo">${esc(D.models[live.model].name)}</b></div><div><span>Predictions / s</span><b>${fps.toFixed(1)}</b></div><div><span>Inference p50</span><b>${fmtMs(t[t.length >> 1])}</b></div><div><span>Frames</span><b>${live.frames}</b></div>`;
+}
+const heatCanvas = document.createElement("canvas");
+function drawLoop() {
+  if (!live.run) return;
+  const v = $("#lvideo"), cv = $("#lcanvas");
+  if (v.videoWidth) {
+    const sc = Math.min(1, 960 / v.videoWidth);
+    const W = Math.round(v.videoWidth * sc), H = Math.round(v.videoHeight * sc);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const x = cv.getContext("2d");
+    x.drawImage(v, 0, 0, W, H);
+    const c = live.last && live.last.c;
+    if (c && $("#lcam").checked) {
+      heatCanvas.width = c.w; heatCanvas.height = c.h;
+      const hx = heatCanvas.getContext("2d"), im = hx.createImageData(c.w, c.h);
+      for (let p = 0; p < c.map.length; p++) { const [r, g, b] = turbo(c.map[p]); im.data.set([r, g, b, 255 * Math.min(1, c.map[p] * 1.4) * 0.6], p * 4); }
+      hx.putImageData(im, 0, 0);
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+      x.drawImage(heatCanvas, 0, 0, W, H);
+    }
+  }
+  live.raf = requestAnimationFrame(drawLoop);
+}
+$("#lstart").onclick = () => (live.run ? stopLive() : startLive());
+$("#lflip").onclick = async () => { live.facing = live.facing === "environment" ? "user" : "environment"; stopLive(); await startLive(); };
+$("#lsnap").onclick = () => {
+  const v = $("#lvideo"), c = document.createElement("canvas");
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0);
+  c.toBlob((b) => { stopLive(); state.model = live.model; renderChips(); setImage(b, "camera frame"); location.hash = "#studio"; }, "image/jpeg", 0.92);
+};
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopLive(); });
+
+/* ---------- batch ---------- */
+const batch = { rows: [], running: false, filter: "all" };
+const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("unreadable image")); i.src = src; });
+function thumbOf(img) { const c = squash(img, 88); return c.toDataURL("image/jpeg", 0.75); }
+async function runBatch(items, labelled) {
+  if (batch.running) return;
+  const id = state.model;
+  batch.running = true;
+  $("#bbench").disabled = true;
+  const out = $("#bout");
+  out.innerHTML = `<div class="panel"><h2 id="bhead">Preparing…</h2><div class="pad"><div class="prog" style="display:block;margin:0"><i id="bbar"></i></div><p class="note" id="bnote" style="margin:8px 0 0"></p></div></div>`;
+  try {
+    await getModel(id, (g, t) => { $("#bhead").textContent = `Downloading ${D.models[id].name}`; $("#bbar").style.width = (g / t) * 100 + "%"; $("#bnote").textContent = `${MB(g)} of ${MB(t)}`; });
+    renderChips();
+    const rows = [];
+    const t0 = performance.now();
+    for (let k = 0; k < items.length; k++) {
+      const it = items[k];
+      $("#bhead").textContent = `${labelled ? "Benchmark" : "Batch"} · ${D.models[id].name} · ${k + 1} of ${items.length}`;
+      $("#bbar").style.width = ((k + 1) / items.length) * 100 + "%";
+      const el = (performance.now() - t0) / Math.max(1, k);
+      $("#bnote").textContent = k ? `About ${Math.ceil((el * (items.length - k)) / 1000)} s left` : "";
+      try {
+        const img = await loadImg(it.src);
+        const r = await classify(id, img);
+        const top = topk(r.probs, 2);
+        rows.push({ name: it.name, thumb: thumbOf(img), i: top[0][1], p: top[0][0], i2: top[1][1], p2: top[1][0], warn: !!uncertain(r.probs), ms: r.inf, truth: it.truth });
+      } catch (e) { rows.push({ name: it.name, error: e.message || String(e) }); }
+      if (it.revoke) URL.revokeObjectURL(it.src);
+    }
+    batch.rows = rows; batch.model = id; batch.labelled = labelled; batch.filter = "all";
+    renderBatch();
+  } catch (e) {
+    out.innerHTML = `<div class="err">${labelled ? "Benchmark" : "Batch"} failed: ${esc(e.message || e)}</div>`;
+  } finally { batch.running = false; $("#bbench").disabled = false; }
+}
+function renderBatch() {
+  const { rows, model, labelled } = batch;
+  const ok = rows.filter((r) => !r.error);
+  const ms = ok.map((r) => r.ms).sort((a, b) => a - b);
+  const q = (f) => ms[Math.min(ms.length - 1, Math.floor(f * ms.length))];
+  const flagged = ok.filter((r) => r.warn).length;
+  const cid = (i) => D.classes[i].id;
+  const correct = labelled ? ok.filter((r) => cid(r.i) === r.truth).length : 0;
+  const counts = {};
+  ok.forEach((r) => (counts[r.i] = (counts[r.i] || 0) + 1));
+  const cl = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const maxC = cl.length ? cl[0][1] : 1;
+  const shown = rows.filter((r) => batch.filter === "all" || (batch.filter === "unc" && r.warn) || (batch.filter === "miss" && labelled && !r.error && cid(r.i) !== r.truth));
+  const misses = labelled ? ok.filter((r) => cid(r.i) !== r.truth) : [];
+  const confAcc = labelled && ok.length - flagged ? ok.filter((r) => !r.warn && cid(r.i) === r.truth).length / (ok.length - flagged) : null;
+  $("#bout").innerHTML = `
+    <div class="panel"><h2>${labelled ? "On-device benchmark" : "Batch results"} · ${esc(D.models[model].name)}</h2>
+      <div class="pad stats" style="border:0;padding-top:14px">
+        ${labelled ? `<div><span>Accuracy on ${ok.length} test photos</span><b style="color:var(--sig)">${correct}/${ok.length} · ${pct(correct / ok.length)}</b></div><div><span>Accuracy when not flagged</span><b>${confAcc == null ? "—" : pct(confAcc)}</b></div>` : `<div><span>Photos classified</span><b>${ok.length}${rows.length - ok.length ? ` <span class="note">(${rows.length - ok.length} unreadable)</span>` : ""}</b></div><div><span>Different parts found</span><b>${cl.length}</b></div>`}
+        <div><span>Flagged uncertain</span><b style="color:${flagged ? "var(--amb)" : ""}">${flagged}</b></div>
+        <div><span>Inference p50 / p95</span><b>${fmtMs(q(0.5))} / ${fmtMs(q(0.95))}</b></div>
+      </div>
+      ${labelled ? `<p class="note pad" style="margin:0;border-top:1px solid var(--line)">Reference: the same 100 photos scored ${D.bench_ref[model]}/100 when this exported model was run in Python, and the model scores ${pct(D.models[model].metrics.test_accuracy)} on all 919 test photos. ${correct === D.bench_ref[model] ? "Your browser matches the Python result exactly." : `Your browser differs from Python by ${Math.abs(correct - D.bench_ref[model])}, from small resizing differences.`} Speed depends on your device; the server reference is ${fmtMs(D.models[model].metrics.latency.median_ms)} per photo.</p>` : ""}
+    </div>
+    <div class="grid2">
+      <div class="panel"><h2>${labelled ? "Mistakes" : "Parts found"}</h2><div class="pad">${labelled
+        ? (misses.length ? `<div class="hbars">${misses.map((r) => `<div class="note" style="color:var(--ink)">${esc(D.classes.find((c) => c.id === r.truth).name)} <span style="color:var(--bad)">→ ${esc(D.classes[r.i].name)}</span> <span class="mono note">${pct(r.p)}</span></div>`).join("")}</div>` : '<p class="note" style="margin:0">No mistakes on this run.</p>')
+        : `<div class="hbars">${cl.map(([i, n]) => `<div class="hb"><span>${esc(D.classes[i].name)}</span><span class="t"><i style="width:${(n / maxC) * 100}%;background:var(--sig)"></i></span><span class="n">${n}</span></div>`).join("")}</div>`}</div></div>
+      <div class="panel"><h2>Export</h2><div class="pad stack" style="gap:10px">
+        <p class="note" style="margin:0">One row per photo: file, predicted part, confidence, runner-up, uncertainty flag${labelled ? ", true label" : ""} and inference time.</p>
+        <div class="row"><button class="btn go" type="button" id="bcsv">Download CSV</button><button class="btn" type="button" id="bcopy">Copy CSV</button></div>
+        <p class="note" id="bexp" style="margin:0"></p>
+      </div></div>
+    </div>
+    <div class="panel"><h2>Every photo</h2>
+      <div class="pad row" style="border-bottom:1px solid var(--line)"><div class="seg" role="group" aria-label="Filter">
+        <button type="button" data-f="all" aria-pressed="${batch.filter === "all"}">All ${rows.length}</button>
+        <button type="button" data-f="unc" aria-pressed="${batch.filter === "unc"}">Uncertain ${flagged}</button>
+        ${labelled ? `<button type="button" data-f="miss" aria-pressed="${batch.filter === "miss"}">Wrong ${misses.length}</button>` : ""}
+      </div></div>
+      <div class="scroll"><table class="bt"><thead><tr><th></th><th>File</th>${labelled ? "<th>True part</th>" : ""}<th>Prediction</th><th>Confidence</th><th>Runner-up</th><th>Time</th></tr></thead><tbody>
+      ${shown.map((r) => r.error ? `<tr><td></td><td>${esc(r.name)}</td><td colspan="5" style="color:var(--bad)">${esc(r.error)}</td></tr>` : `<tr class="${labelled && cid(r.i) !== r.truth ? "miss" : r.warn ? "unc" : ""}"><td><img src="${r.thumb}" alt=""></td><td style="max-width:220px;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</td>${labelled ? `<td>${esc(D.classes.find((c) => c.id === r.truth).name)}</td>` : ""}<td>${esc(D.classes[r.i].name)}${r.warn ? ' <span class="tag" style="color:var(--amb)">uncertain</span>' : ""}</td><td class="num">${pct(r.p)}</td><td class="note">${esc(D.classes[r.i2].name)} <span class="mono">${pct(r.p2, 0)}</span></td><td class="num">${fmtMs(r.ms)}</td></tr>`).join("") || `<tr><td colspan="7" class="note">Nothing in this filter.</td></tr>`}
+      </tbody></table></div></div>`;
+  document.querySelectorAll("#bout .seg button").forEach((b) => (b.onclick = () => { batch.filter = b.dataset.f; renderBatch(); }));
+  const csv = () => {
+    const cell = (v) => { const t = String(v ?? ""); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const head = ["file", "prediction", "class_id", "confidence", "runner_up", "runner_up_confidence", "uncertain", ...(labelled ? ["true_class_id", "correct"] : []), "model", "inference_ms"];
+    return [head.join(","), ...rows.filter((r) => !r.error).map((r) => [r.name, D.classes[r.i].name, cid(r.i), r.p.toFixed(4), D.classes[r.i2].name, r.p2.toFixed(4), r.warn, ...(labelled ? [r.truth, cid(r.i) === r.truth] : []), model, r.ms.toFixed(1)].map(cell).join(","))].join("\n");
+  };
+  $("#bcsv").onclick = async () => {
+    const filename = `autovision-${labelled ? "benchmark" : "batch"}-${model}.csv`;
+    const dl = window.claude && window.claude.use ? await window.claude.use("downloads").catch(() => null) : null;
+    if (dl) {
+      try { await dl.save({ filename, data: csv() }); $("#bexp").textContent = `Saved ${filename}.`; }
+      catch { $("#bexp").textContent = "The download was declined or blocked. Use Copy CSV instead."; }
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv()], { type: "text/csv" }));
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $("#bexp").textContent = "If no download started, your browser blocked it here: use Copy CSV instead.";
+  };
+  $("#bcopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(csv()); $("#bexp").textContent = `Copied ${rows.length} rows to the clipboard.`; }
+    catch { const dlg = $("#dlg"); dlg.innerHTML = `<div class="pad stack" style="gap:10px"><b>Select all and copy</b><textarea style="width:min(560px,80vw);height:260px;background:var(--p2);color:var(--ink);border:1px solid var(--line2);font:12px var(--mono)" readonly>${esc(csv())}</textarea><button class="btn" type="button" id="dlgx">Close</button></div>`; $("#dlgx").onclick = () => dlg.close(); dlg.showModal(); dlg.querySelector("textarea").select(); }
+  };
+}
+function batchFiles(list) {
+  const files = Array.from(list || []).filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= 8e6).slice(0, 100);
+  const skipped = (list ? list.length : 0) - files.length;
+  if (!files.length) { $("#bout").innerHTML = '<div class="err">No usable photos: use JPG, PNG or WEBP files up to 8 MB each.</div>'; return; }
+  runBatch(files.map((f) => ({ name: f.name, src: URL.createObjectURL(f), revoke: true })), false).then(() => {
+    if (skipped > 0) $("#bout").insertAdjacentHTML("afterbegin", `<div class="warn">${skipped} file(s) skipped: wrong type, over 8 MB, or past the 100-photo limit.</div>`);
+  });
+}
+const bdrop = $("#bdrop");
+$("#bbrowse").onclick = (e) => { e.stopPropagation(); $("#bfile").click(); };
+bdrop.onclick = () => $("#bfile").click();
+bdrop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#bfile").click(); } };
+$("#bfile").onchange = (e) => { batchFiles(e.target.files); e.target.value = ""; };
+bdrop.ondragover = (e) => { e.preventDefault(); bdrop.classList.add("over"); };
+bdrop.ondragleave = () => bdrop.classList.remove("over");
+bdrop.ondrop = (e) => { e.preventDefault(); bdrop.classList.remove("over"); batchFiles(e.dataTransfer.files); };
+$("#bbench").onclick = () => runBatch(D.challenge.map((c) => ({ name: c.file.split("/").pop(), src: c.file, truth: c.class_id })), true);
+
+/* ---------- per-class explorer + consensus ---------- */
+let pcModel = "efficientnet_b0";
+function renderPerClass() {
+  const ids = ["custom_cnn", "mobilenet_v3", "efficientnet_b0", "resnet50", "ensemble"].filter((m) => D.models[m] && D.models[m].per_class);
+  $("#pcseg").innerHTML = ids.map((m) => `<button type="button" data-m="${m}" aria-pressed="${m === pcModel}">${esc(m === "ensemble" ? "Ensemble" : D.models[m].name)}</button>`).join("");
+  $("#pcseg").querySelectorAll("button").forEach((b) => (b.onclick = () => { pcModel = b.dataset.m; renderPerClass(); }));
+  const pc = D.models[pcModel].per_class;
+  const rows = D.classes.map((c) => ({ c, ...pc[c.id] })).sort((a, b) => a.f1 - b.f1 || a.c.name.localeCompare(b.c.name));
+  const col = (f) => (f < 0.8 ? "var(--bad)" : f < 0.93 ? "var(--amb)" : "var(--sig)");
+  $("#pcbars").innerHTML = rows.map((r) => `<button class="fb" type="button" data-id="${r.c.id}" title="precision ${pct(r.precision)} · recall ${pct(r.recall)} · ${r.support} test photos"><span>${esc(r.c.name)}</span><span class="t"><i style="width:${r.f1 * 100}%;background:${col(r.f1)}"></i></span><span class="n">${r.f1.toFixed(2)}</span></button>`).join("");
+  $("#pcbars").querySelectorAll(".fb").forEach((b) => (b.onclick = () => openPart(b.dataset.id)));
+  const perfect = rows.filter((r) => r.f1 >= 0.9999).length;
+  $("#pcnote").textContent = `${esc(D.models[pcModel].name)}: ${perfect} of 50 classes are perfect on the test split; the weakest is ${rows[0].c.name} at F1 ${rows[0].f1.toFixed(2)}. Each class has only 15 to 20 test photos, so one mistake moves its score by about 5 points. Click a row for the part's details.`;
+}
+function renderConsensus() {
+  const C = D.consensus;
+  $("#consensus").innerHTML = `<div class="facts" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div><b>${pct(C.test_accuracy)}</b><span>test accuracy of the averaged answer</span></div>
+      <div><b>${pct(C.all_agree_fraction)}</b><span>of test photos where all three agree</span></div>
+      <div><b style="color:var(--ok)">${pct(C.accuracy_when_all_agree)}</b><span>accuracy when they agree</span></div>
+      <div><b style="color:var(--amb)">${pct(C.accuracy_when_split)}</b><span>accuracy when they split</span></div></div>
+    <p class="note" style="margin:0">Averaging ${C.members.map((m) => D.models[m].name).join(", ")} does not beat EfficientNetB0 alone (${pct(D.models.efficientnet_b0.metrics.test_accuracy)}), because the Custom CNN is much weaker. What it adds is a reliability signal: a split vote marks the photos that most need a second look. The Studio's Second opinion panel runs this check live. The stronger server ensemble, which includes ResNet50, reaches ${D.models.ensemble ? pct(D.models.ensemble.metrics.test_accuracy) : "—"}.</p>`;
+}
+
+
+
+/* ---------- launch: "aperture" ----------
+   A camera iris opens on a line drawing of a brake rotor, which sharpens from a 7×7
+   grid to full resolution, the way an image passes back up a CNN's feature maps. A
+   scan beam passes and focus brackets lock on. It is decoration: it shows no class or
+   confidence. The status lines on the right flip only when each step has really
+   finished. Full sequence once per browser session, a short fade after that; any click
+   or Esc skips it. */
+const INTROS = { ignition: "Ignition", blueprint: "Blueprint", headlights: "Headlights", contact: "Contact sheet", aperture: "Aperture", neural: "Neural index" };
+const intro = { t0: performance.now(), done: false, steps: 0, quick: false, variant: store.get("introVariant3", "ignition") };
+if (!INTROS[intro.variant]) intro.variant = "ignition";
+
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function bootLine(id, text) {
+  const el = document.getElementById(id); if (!el) return;
+  el.classList.add("ok"); el.querySelector("b").textContent = text;
+  intro.steps++; const bar = document.getElementById("ibar"); if (bar) bar.style.width = (intro.steps / 3) * 100 + "%";
+}
+function endIntro(now) {
+  if (intro.done) return;
+  intro.done = true;
+  const el = document.getElementById("intro");
+  if (!el) return;
+  const minMs = intro.quick || REDUCE ? 350 : intro.variant === "aperture" ? 3000 : intro.variant === "ignition" ? 3700 : 3400;
+  const go = () => {
+    el.classList.add("out");
+    document.body.classList.remove("launching");
+    setTimeout(() => document.body.classList.add("launched"), REDUCE ? 0 : 420);
+    setTimeout(() => { intro.stop = true; el.remove(); }, REDUCE ? 350 : 1300);
+    setTimeout(() => document.body.classList.remove("launched"), 2800);
+  };
+  setTimeout(go, now ? 0 : Math.max(0, minMs - (performance.now() - intro.t0)));
+}
+(function runIntro() {
+  const el = document.getElementById("intro"), cv = document.getElementById("icv");
+  el.addEventListener("click", () => endIntro(true));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !intro.done) endIntro(true); });
+  // title decode (the Code Time Machine way: glyph noise settling into letters)
+  const T = "AUTOVISION AI", G = "01<>/[]{}#%&*+=?XZ";
+  const h1 = document.getElementById("ititle");
+  const setTitle = (k) => {
+    h1.innerHTML = T.split("").map((ch, i) => {
+      const c = ch === " " ? " " : k > 0.35 + i * 0.07 ? ch : k > 0.15 + i * 0.03 ? G[(Math.random() * G.length) | 0] : " ";
+      return i >= 11 ? `<span class="ai">${esc(c)}</span>` : esc(c);
+    }).join("");
+  };
+  // the subject: a brake rotor with caliper, drawn once at 224 px
+  const S = 224, art = document.createElement("canvas");
+  art.width = art.height = S;
+  {
+    const x = art.getContext("2d"), c = S / 2;
+    const g = x.createRadialGradient(c, c, 20, c, c, 100);
+    g.addColorStop(0, "#1b2126"); g.addColorStop(1, "#0d1013");
+    x.fillStyle = g; x.beginPath(); x.arc(c, c, 98, 0, 7); x.fill();
+    x.strokeStyle = "#9aa3ad"; x.lineWidth = 2; x.beginPath(); x.arc(c, c, 98, 0, 7); x.stroke();
+    x.strokeStyle = "#3a434c"; x.lineWidth = 1;
+    for (let r = 62; r <= 92; r += 6) { x.beginPath(); x.arc(c, c, r, 0, 7); x.stroke(); }
+    x.fillStyle = "#060708";
+    for (let ring = 0; ring < 3; ring++) for (let k = 0; k < 18; k++) {
+      const a = (k / 18) * Math.PI * 2 + ring * 0.12, r = 66 + ring * 11;
+      x.beginPath(); x.arc(c + Math.cos(a) * r, c + Math.sin(a) * r, 2.6, 0, 7); x.fill();
+    }
+    x.fillStyle = "#151a1e"; x.strokeStyle = "#6b747e"; x.lineWidth = 1.5;
+    x.beginPath(); x.arc(c, c, 46, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = "#060708"; x.beginPath(); x.arc(c, c, 17, 0, 7); x.fill();
+    x.strokeStyle = "#9aa3ad"; x.beginPath(); x.arc(c, c, 17, 0, 7); x.stroke();
+    for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 - Math.PI / 2; x.fillStyle = "#060708"; x.beginPath(); x.arc(c + Math.cos(a) * 31, c + Math.sin(a) * 31, 5, 0, 7); x.fill(); x.strokeStyle = "#4fd8e8"; x.lineWidth = 1.2; x.stroke(); }
+    // caliper, upper right
+    x.save(); x.translate(c, c); x.rotate(-0.75);
+    x.fillStyle = "#ff8a3d"; x.strokeStyle = "#ffd2b0"; x.lineWidth = 1.5;
+    x.beginPath(); x.arc(0, 0, 104, -0.42, 0.42); x.arc(0, 0, 70, 0.42, -0.42, true); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = "#c4621f"; x.fillRect(80, -9, 16, 18);
+    x.restore();
+  }
+
+  /* ---- concept 2: Blueprint. An exploded engineering drawing of a disc-brake corner
+     (wheel bolts, hub, rotor, pad, caliper) draws itself with numbered callouts, then the
+     parts slide along the axle into one assembly. */
+  const MONO = (getComputedStyle(document.body).getPropertyValue("--mono") || "monospace").trim();
+  function cyl(x, y, r, th, p, line, fill, k = 0.34) {
+    // a short cylinder seen three-quarter on: two ellipses joined by tangents
+    const rx = r * k;
+    ctx.fillStyle = fill; ctx.strokeStyle = line;
+    ctx.beginPath(); ctx.ellipse(x + th, y, rx, r, 0, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x, y + r); ctx.ellipse(x, y, rx, r, 0, Math.PI / 2, Math.PI * 1.5); ctx.closePath();
+    ctx.globalAlpha = Math.min(1, p * 1.5); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.ellipse(x, y, rx, r, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke();
+    if (p > 0.5) {
+      const q = (p - 0.5) * 2;
+      ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + th * q, y - r); ctx.moveTo(x, y + r); ctx.lineTo(x + th * q, y + r); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x + th, y, rx, r, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * q); ctx.stroke();
+    }
+  }
+  function callout(n, label, x, y, tx, ty, a) {
+    if (a <= 0) return;
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = "rgba(79,216,232,.7)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.lineTo(tx + (tx > x ? 14 : -14), ty); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fillStyle = "#4fd8e8"; ctx.fill();
+    const bx = tx + (tx > x ? 26 : -26);
+    ctx.beginPath(); ctx.arc(bx, ty, 9, 0, 7); ctx.strokeStyle = "#4fd8e8"; ctx.stroke();
+    ctx.fillStyle = "#4fd8e8"; ctx.font = `10px ${MONO}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(n, bx, ty + 0.5);
+    if (innerWidth >= 600) {
+      ctx.fillStyle = "#9aa3ad"; ctx.textAlign = tx > x ? "left" : "right"; ctx.font = `10px ${MONO}`;
+      ctx.fillText(label, bx + (tx > x ? 15 : -15), ty + 0.5);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function blueprint(t, W, H, cx, cy, R) {
+    ctx.strokeStyle = "rgba(79,216,232,.03)";
+    for (let gx = cx % 12; gx < W; gx += 12) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (let gy = cy % 12; gy < H; gy += 12) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+    const u = Math.min(R * 0.95, W / 6.2), as = ease((t - 1.75) / 0.75), ex = 1 - as;
+    // axle centre line
+    const ca = clamp(t / 0.5);
+    ctx.setLineDash([14, 4, 2, 4]); ctx.strokeStyle = `rgba(154,163,173,${0.5 * ca})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx - 2.6 * u * ca, cy); ctx.lineTo(cx + 2.3 * u * ca, cy); ctx.stroke(); ctx.setLineDash([]);
+    const P = (d) => clamp((t - d) / 0.55);
+    const col = "#9aa3ad", fill = "#0c0f12";
+    ctx.lineWidth = 1.3;
+    // 1 wheel bolts
+    const bx = cx + (-0.34 - 1.75 * ex) * u;
+    for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 - Math.PI / 2; cyl(bx + Math.cos(a) * 0.09 * u, cy + Math.sin(a) * 0.3 * u, 0.045 * u, 0.32 * u, P(0.25 + k * 0.04), col, fill, 0.5); }
+    // 2 hub
+    const hx = cx + (-0.22 - 1.05 * ex) * u;
+    cyl(hx, cy, 0.42 * u, 0.2 * u, P(0.4), col, fill);
+    // 3 rotor
+    const rx_ = cx + (0 + 0 * ex) * u;
+    cyl(rx_, cy, u, 0.1 * u, P(0.55), "#c9d0d6", fill);
+    if (P(0.55) > 0.7) { ctx.strokeStyle = "rgba(154,163,173,.35)"; ctx.beginPath(); ctx.ellipse(rx_ + 0.1 * u, cy, 0.34 * 0.62 * u, 0.62 * u, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke(); }
+    // 4 pad
+    const px = cx + (0.12 + 0.75 * ex) * u, py = cy - 0.8 * u;
+    const pp = P(0.75);
+    ctx.globalAlpha = pp; ctx.fillStyle = "#1a1f23"; ctx.strokeStyle = col;
+    ctx.beginPath(); ctx.roundRect(px, py - 0.17 * u, 0.09 * u, 0.36 * u, 2); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
+    // 5 caliper
+    const kx = cx + (0.02 + 1.45 * ex) * u, ky = cy - (0.8 + 0.25 * ex) * u;
+    const kp = P(0.9);
+    ctx.globalAlpha = kp; ctx.fillStyle = "rgba(255,138,61,.16)"; ctx.strokeStyle = "#ff8a3d"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(kx - 0.08 * u, ky - 0.27 * u, 0.42 * u, 0.54 * u, 6); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(kx + 0.04 * u, ky - 0.27 * u); ctx.lineTo(kx + 0.04 * u, ky + 0.27 * u); ctx.stroke();
+    ctx.beginPath(); ctx.arc(kx + 0.2 * u, ky, 0.07 * u, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.lineWidth = 1;
+    // callouts while exploded
+    const ca2 = clamp((t - 1.0) / 0.3) * (1 - clamp((t - 1.7) / 0.25));
+    callout("1", "WHEEL BOLTS ×5", bx, cy - 0.3 * u, bx - 0.25 * u, cy - 1.15 * u, ca2);
+    callout("2", "HUB", hx, cy + 0.42 * u, hx - 0.2 * u, cy + 1.15 * u, ca2);
+    callout("3", "ROTOR · Ø 224", rx_ + 0.05 * u, cy + u, rx_ + 0.45 * u, cy + 1.25 * u, ca2);
+    callout("4", "PAD", px + 0.05 * u, py + 0.19 * u, px + 0.3 * u, cy - 0.15 * u, ca2);
+    callout("5", "CALIPER", kx + 0.34 * u, ky - 0.1 * u, kx + 0.6 * u, ky - 0.5 * u, ca2);
+    // dimension line under the rotor once assembled
+    const dl = clamp((t - 2.45) / 0.4);
+    if (dl > 0) {
+      ctx.globalAlpha = dl; ctx.strokeStyle = "#4fd8e8"; ctx.fillStyle = "#4fd8e8";
+      const y = cy - u - 0.22 * u, x0 = rx_ - 0.75 * u, x1 = rx_ + 0.85 * u;
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.moveTo(x0, y - 5); ctx.lineTo(x0, y + 5); ctx.moveTo(x1, y - 5); ctx.lineTo(x1, y + 5); ctx.stroke();
+      ctx.font = `10px ${MONO}`; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText("ASSEMBLY  AV-01  ·  50 CLASSES", (x0 + x1) / 2, y - 5);
+      ctx.globalAlpha = 1;
+    }
+    // fit flash when the parts seat
+    const fl = clamp((t - 2.5) / 0.5);
+    if (fl > 0 && fl < 1) { ctx.strokeStyle = `rgba(79,216,232,${1 - fl})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(rx_, cy, (0.34 + fl * 0.3) * u, u * (1 + fl * 0.25), 0, 0, 7); ctx.stroke(); ctx.lineWidth = 1; }
+  }
+
+  /* ---- concept 3: Neural index. The 50 class names the models know, laid out as a
+     feature map. A diagonal activation wave decodes each one; then every cell drains
+     toward the centre and the wordmark resolves. */
+  const NAMES = ["A/C Compressor", "Alternator", "Battery", "Brake Caliper", "Brake Pad", "Brake Rotor (Disc)", "Camshaft", "Carburetor", "Clutch Plate (Friction Disc)", "Coil Spring", "Crankshaft", "Cylinder Head", "Distributor", "Engine Block", "Engine Valve (Poppet Valve)", "Fuel Injector", "Fuse Box", "Fuel Cap", "Headlight", "Idler Arm", "Ignition Coil", "Instrument Cluster", "Leaf Spring", "Lower Control Arm", "Muffler (Silencer)", "Oil Filter", "Oil Pan (Sump)", "Oil Pressure Sensor / Switch", "Coolant Overflow / Expansion Tank", "Oxygen (Lambda) Sensor", "Piston", "Clutch Pressure Plate", "Radiator", "Radiator Cooling Fan", "Radiator Hose", "Radio / Head Unit", "Wheel Rim", "Gear Shift Knob", "Side Mirror", "Spark Plug", "Spoiler / Rear Wing", "Starter Motor", "Tail Light", "Thermostat", "Torque Converter", "Transmission (Gearbox)", "Vacuum Brake Booster", "Valve Lifter (Tappet)", "Water Pump", "Window Regulator"];
+  const cells = NAMES.map((n, i) => ({ n: n.replace(/ \(.*\)/, "").toUpperCase(), i, seed: Math.random() }));
+  function neural(t, W, H, cx, cy, R) {
+    const cols = W < 700 ? 5 : 10, rows = Math.ceil(cells.length / cols);
+    const gw = Math.min(W * 0.9, 1080), cw = gw / cols, ch = Math.min(2.5 * R / rows, 34);
+    const x0 = cx - gw / 2, y0 = cy - (rows * ch) / 2;
+    const fs = Math.max(8, Math.min(12, cw / 11));
+    ctx.font = `${fs}px ${MONO}`; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    const drain = ease((t - 2.15) / 0.7);
+    // receptive-field box sweeping the grid
+    for (const c of cells) {
+      const col = c.i % cols, row = (c.i / cols) | 0;
+      const wave = (col / cols) * 0.9 + (row / rows) * 0.6;
+      const on = clamp((t - 0.35 - wave) / 0.28);
+      const glow = on > 0 && on < 1 ? 1 - Math.abs(on * 2 - 1) : 0;
+      let x = x0 + col * cw, y = y0 + row * ch + ch / 2;
+      x += (cx - cw / 2 - x) * drain; y += (cy - y) * drain;
+      const a = clamp(t / 0.3) * (1 - drain);
+      if (a <= 0.01) continue;
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = glow > 0 ? `rgba(79,216,232,${0.25 + glow * 0.6})` : "rgba(53,59,66,.7)";
+      ctx.fillStyle = glow > 0 ? `rgba(79,216,232,${glow * 0.14})` : "rgba(16,18,20,.6)";
+      ctx.fillRect(x + 2, y - ch / 2 + 2, cw - 4, ch - 4); ctx.strokeRect(x + 2.5, y - ch / 2 + 2.5, cw - 5, ch - 5);
+      const maxc = Math.floor((cw - 16) / (fs * 0.62));
+      let label = c.n.length > maxc ? c.n.slice(0, maxc - 1) + "…" : c.n;
+      if (on < 1) label = label.split("").map((chr, j) => (chr === " " ? " " : on * label.length > j ? chr : G[((c.seed * 97 + j * 13 + t * 30) | 0) % G.length])).join("");
+      ctx.fillStyle = on >= 1 ? (glow > 0 ? "#e9edf0" : "#9aa3ad") : "#4fd8e8";
+      ctx.fillText(label, x + 8, y + 0.5);
+      ctx.fillStyle = "#353b42"; ctx.textAlign = "right"; ctx.fillText(String(c.i + 1).padStart(2, "0"), x + cw - 7, y - ch / 2 + 9);
+      ctx.textAlign = "left";
+    }
+    ctx.globalAlpha = 1;
+    // header and counter
+    const decoded = cells.filter((c) => t - 0.35 - ((c.i % cols) / cols) * 0.9 - (((c.i / cols) | 0) / rows) * 0.6 > 0.28).length;
+    ctx.globalAlpha = clamp(t / 0.4) * (1 - drain);
+    ctx.fillStyle = "#6b747e"; ctx.font = `10px ${MONO}`; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText("OUTPUT LAYER · SOFTMAX · 50 UNITS", x0 + 2, y0 - 8);
+    ctx.textAlign = "right"; ctx.fillStyle = "#4fd8e8";
+    ctx.fillText(`${String(decoded).padStart(2, "0")} / 50 CLASSES`, x0 + gw - 2, y0 - 8);
+    ctx.globalAlpha = 1;
+    // converged core
+    if (drain > 0) {
+      const r = 6 + 40 * drain;
+      ctx.strokeStyle = `rgba(79,216,232,${drain})`; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.35, 0, 7); ctx.stroke();
+      ctx.fillStyle = "#4fd8e8"; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 7); ctx.fill();
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)); ctx.lineTo(cx + Math.cos(a) * (r + 18), cy + Math.sin(a) * (r + 18)); ctx.stroke(); }
+      ctx.lineWidth = 1;
+    }
+  }
+
+  /* ---- concept 4: Ignition. Instrument-cluster start-up: the warning lamps do their
+     bulb check, the tachometer sweeps to the redline and settles at idle, and the
+     centre display rolls through the project's real numbers. */
+  function lamp(kind, x, y, sz, on) {
+    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = ctx.fillStyle = on ? (kind === "oil" ? "#ff6b6b" : "#ffb84d") : "#262b30"; ctx.lineWidth = 1.6;
+    if (on) { ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 10; }
+    if (kind === "bat") { ctx.strokeRect(-sz, -sz * 0.6, sz * 2, sz * 1.3); ctx.fillRect(-sz * 0.7, -sz * 0.85, sz * 0.35, sz * 0.25); ctx.fillRect(sz * 0.35, -sz * 0.85, sz * 0.35, sz * 0.25); }
+    else if (kind === "oil") { ctx.beginPath(); ctx.moveTo(-sz, sz * 0.4); ctx.lineTo(sz * 0.6, sz * 0.4); ctx.lineTo(sz, -sz * 0.2); ctx.lineTo(sz * 0.3, -sz * 0.1); ctx.lineTo(-sz * 0.2, -sz * 0.5); ctx.lineTo(-sz, -sz * 0.5); ctx.closePath(); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.arc(0, 0, sz * 0.8, 0.6, Math.PI * 2 - 0.6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-sz * 0.2, -sz * 0.3); ctx.lineTo(-sz * 0.2, sz * 0.3); ctx.moveTo(sz * 0.2, -sz * 0.3); ctx.lineTo(sz * 0.2, sz * 0.3); ctx.stroke(); }
+    ctx.restore();
+  }
+  /* Ignition, v2. Push-to-start, cluster backlight, needle sweep with bulb check, starter
+     cranking, the engine catching with a rev blip, then idle. The right-hand dial is a
+     real boot gauge: it fills only as each loading step finishes. The odometer rolls the
+     project's real dataset figures. Nothing here is a model output. */
+  const IG = { shakeSeed: Math.random() * 100 };
+  function rpmAt(t) {
+    if (t < 0.95) return 0;
+    if (t < 1.65) { const k = (t - 0.95) / 0.7; return 8000 * Math.sin(Math.PI * Math.min(1, k)) ** 1.4; }        // gauge sweep
+    if (t < 1.98) return 180 + 90 * Math.abs(Math.sin(t * 46)) + 40 * Math.sin(t * 17);                              // cranking
+    if (t < 2.16) return 300 + (2700 - 300) * ease((t - 1.98) / 0.18);                                               // catch + blip
+    const d = t - 2.16;
+    return 800 + 1900 * Math.exp(-d * 4.2) * Math.cos(d * 6.5) + 14 * Math.sin(t * 23) + 8 * Math.sin(t * 37);       // settle, idle wobble
+  }
+  function dial(x, y, r, a0, span, back) {
+    // chrome bezel with a cool highlight, dark face, and backlight glow
+    const bz = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+    bz.addColorStop(0, "#5d666f"); bz.addColorStop(0.35, "#1b1f23"); bz.addColorStop(0.6, "#8a939c"); bz.addColorStop(1, "#14171a");
+    ctx.lineWidth = Math.max(3, r * 0.045); ctx.strokeStyle = bz;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.06, 0, 7); ctx.stroke();
+    const face = ctx.createRadialGradient(x, y - r * 0.3, r * 0.1, x, y, r * 1.05);
+    face.addColorStop(0, `rgba(40,30,18,${0.9 * back})`); face.addColorStop(0.7, "#0b0c0e"); face.addColorStop(1, "#060708");
+    ctx.fillStyle = face; ctx.beginPath(); ctx.arc(x, y, r * 1.03, 0, 7); ctx.fill();
+    ctx.lineWidth = 1;
+  }
+  function needle(x, y, len, a, col) {
+    ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 16;
+    ctx.translate(x, y); ctx.rotate(a);
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(-len * 0.16, -2.6); ctx.lineTo(len * 0.92, -1.1); ctx.lineTo(len, 0); ctx.lineTo(len * 0.92, 1.1); ctx.lineTo(-len * 0.16, 2.6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ff6b6b"; ctx.fillRect(len * 0.78, -1.3, len * 0.18, 2.6);
+    ctx.restore();
+    const cap = ctx.createRadialGradient(x - 3, y - 3, 1, x, y, len * 0.12);
+    cap.addColorStop(0, "#9aa3ad"); cap.addColorStop(1, "#15181b");
+    ctx.fillStyle = cap; ctx.beginPath(); ctx.arc(x, y, Math.max(9, len * 0.11), 0, 7); ctx.fill();
+    ctx.strokeStyle = "#353b42"; ctx.stroke();
+  }
+  function roller(x, y, value, digits, h, col) {
+    // mechanical odometer: each digit wheel rolls; the last wheel moves continuously
+    const w = h * 0.68;
+    const x0 = x - (digits * w) / 2;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x0 - 3, y - h / 2 - 2, digits * w + 6, h + 4); ctx.clip();
+    ctx.fillStyle = "#0e1013"; ctx.fillRect(x0 - 3, y - h / 2 - 2, digits * w + 6, h + 4);
+    ctx.font = `500 ${h * 0.78}px ${MONO}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let i = 0; i < digits; i++) {
+      const place = 10 ** (digits - 1 - i);
+      const v = value / place;
+      let d = Math.floor(v) % 10, frac = v - Math.floor(v);
+      if (i < digits - 1) frac = frac > 0.9 ? (frac - 0.9) * 10 : 0;
+      const dx = x0 + i * w + w / 2;
+      for (const [k, off] of [[d, -frac], [(d + 1) % 10, 1 - frac]]) {
+        ctx.fillStyle = col; ctx.fillText(String(k), dx, y + off * h);
+      }
+      ctx.strokeStyle = "#1d2125"; ctx.strokeRect(x0 + i * w + 0.5, y - h / 2, w - 1, h);
+    }
+    const sh = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2);
+    sh.addColorStop(0, "rgba(6,7,8,.85)"); sh.addColorStop(0.3, "rgba(6,7,8,0)"); sh.addColorStop(0.7, "rgba(6,7,8,0)"); sh.addColorStop(1, "rgba(6,7,8,.85)");
+    ctx.fillStyle = sh; ctx.fillRect(x0 - 3, y - h / 2 - 2, digits * w + 6, h + 4);
+    ctx.restore();
+  }
+  function ignition(t, W, H, cx, cy, R) {
+    ctx.fillStyle = "#050607"; ctx.fillRect(0, 0, W, H);
+    const narrow = W < 680;
+    const back = ease((t - 0.55) / 0.4);
+    const rpm = Math.max(0, rpmAt(t));
+    // engine catch: brief shake and a pulse of light
+    const catchT = t - 1.98;
+    const shake = t > 1.65 && t < 1.98 ? 1.2 : catchT > 0 ? 3.2 * Math.exp(-catchT * 7) : 0;
+    ctx.save();
+    if (shake > 0.05) ctx.translate(Math.sin(t * 91 + IG.shakeSeed) * shake, Math.cos(t * 77) * shake);
+    // ambient cabin glow
+    const amb = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 3);
+    amb.addColorStop(0, `rgba(255,170,70,${0.09 * back + (catchT > 0 ? 0.12 * Math.exp(-catchT * 4) : 0)})`); amb.addColorStop(1, "rgba(255,170,70,0)");
+    ctx.fillStyle = amb; ctx.fillRect(-10, -10, W + 20, H + 20);
+
+    // push-to-start button
+    const btnA = 1 - clamp((t - 0.7) / 0.3);
+    if (btnA > 0) {
+      const press = t > 0.42 && t < 0.6 ? 0.92 : 1, br = R * 0.42 * press;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 9);
+      ctx.globalAlpha = btnA;
+      const ring = ctx.createLinearGradient(cx - br, cy - br, cx + br, cy + br);
+      ring.addColorStop(0, "#8a939c"); ring.addColorStop(0.5, "#1b1f23"); ring.addColorStop(1, "#5d666f");
+      ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(cx, cy, br * 1.12, 0, 7); ctx.fill();
+      ctx.fillStyle = "#0d0f11"; ctx.beginPath(); ctx.arc(cx, cy, br, 0, 7); ctx.fill();
+      const lit = t > 0.42 ? 1 : 0.35 + 0.4 * pulse;
+      ctx.strokeStyle = `rgba(255,107,107,${lit})`; ctx.lineWidth = 2.5; ctx.shadowColor = "#ff6b6b"; ctx.shadowBlur = 14 * lit;
+      ctx.beginPath(); ctx.arc(cx, cy, br * 0.84, 0, 7); ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 1;
+      ctx.fillStyle = "#e9edf0"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = `600 ${br * 0.2}px Archivo, sans-serif`; ctx.fillText("ENGINE", cx, cy - br * 0.2);
+      ctx.fillText("START", cx, cy + br * 0.06);
+      ctx.font = `${br * 0.13}px ${MONO}`; ctx.fillStyle = "#6b747e"; ctx.fillText("STOP", cx, cy + br * 0.34);
+      if (t > 0.42) { const f = clamp((t - 0.42) / 0.4); ctx.strokeStyle = `rgba(255,107,107,${1 - f})`; ctx.beginPath(); ctx.arc(cx, cy, br * (1.15 + f * 1.4), 0, 7); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    }
+
+    if (back > 0) {
+      ctx.globalAlpha = back;
+      // layout: tachometer, digital display, boot gauge
+      const Rt = narrow ? R * 1.1 : R * 1.1;
+      const tx = narrow ? cx : cx - R * 0.55, ty = cy;
+      const Rs = R * 0.48, sx = cx + R * 1.2, sy = cy + R * 0.25;
+      const a0 = Math.PI * 0.75, span = Math.PI * 1.5;
+      // --- tachometer
+      dial(tx, ty, Rt, a0, span, back);
+      ctx.lineWidth = 5; ctx.strokeStyle = "#ff4d4d"; ctx.globalAlpha = back * 0.85;
+      ctx.beginPath(); ctx.arc(tx, ty, Rt - 6, a0 + span * (6.5 / 8), a0 + span); ctx.stroke();
+      ctx.globalAlpha = back; ctx.lineWidth = 1;
+      for (let k = 0; k <= 80; k++) {
+        const v = k / 10, a = a0 + span * (v / 8);
+        const major = k % 10 === 0, half = k % 5 === 0;
+        const lit = rpm / 1000 >= v - 0.05;
+        const r0 = Rt - (major ? 20 : half ? 13 : 9), r1 = Rt - 3;
+        ctx.strokeStyle = v >= 6.5 ? (lit ? "#ff6b6b" : "#6a2b2b") : lit ? "#ffe2b8" : "#8a7a64";
+        ctx.lineWidth = major ? 2.4 : 1;
+        ctx.beginPath(); ctx.moveTo(tx + Math.cos(a) * r0, ty + Math.sin(a) * r0); ctx.lineTo(tx + Math.cos(a) * r1, ty + Math.sin(a) * r1); ctx.stroke();
+        if (major) {
+          ctx.fillStyle = v >= 7 ? "#ff8080" : "#f3e6d2"; ctx.shadowColor = "#ffb84d"; ctx.shadowBlur = lit ? 8 : 0;
+          ctx.font = `600 ${Math.max(12, Rt * 0.13)}px Archivo, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(String(v), tx + Math.cos(a) * (Rt - 38), ty + Math.sin(a) * (Rt - 38)); ctx.shadowBlur = 0;
+        }
+      }
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#8a7a64"; ctx.font = `${Math.max(9, Rt * 0.065)}px ${MONO}`; ctx.textAlign = "center";
+      ctx.fillText("× 1000 r/min", tx, ty - Rt * 0.36);
+      // digital rpm + gear
+      ctx.fillStyle = "#ffe2b8"; ctx.font = `500 ${Math.max(16, Rt * 0.19)}px ${MONO}`;
+      ctx.fillText(String(Math.round(rpm / 10) * 10).padStart(4, "0"), tx, ty + Rt * 0.42);
+      const gear = t < 2.5 ? "P" : "D";
+      ctx.font = `600 ${Math.max(14, Rt * 0.15)}px Archivo, sans-serif`;
+      ctx.fillStyle = gear === "D" ? "#6fdc8c" : "#9aa3ad"; ctx.fillText(gear, tx, ty + Rt * 0.68);
+      // warning lamps: bulb check while the needle sweeps, off once running
+      const lampsOn = t > 0.95 && t < 1.7;
+      const lsz = Math.max(6, Rt * 0.055);
+      ["bat", "oil", "eng"].forEach((k, i) => lamp(k, tx + (i - 1) * lsz * 4, ty - Rt * (narrow ? 0.17 : 0.58), lsz, lampsOn));
+      needle(tx, ty, Rt * 0.86, a0 + span * Math.min(1.01, rpm / 8000), "#ffb84d");
+      // glass reflection
+      ctx.save(); ctx.beginPath(); ctx.arc(tx, ty, Rt * 1.02, 0, 7); ctx.clip();
+      const gl = ctx.createLinearGradient(tx - Rt, ty - Rt, tx + Rt * 0.2, ty + Rt * 0.2);
+      gl.addColorStop(0, "rgba(255,255,255,.07)"); gl.addColorStop(0.45, "rgba(255,255,255,0)");
+      ctx.fillStyle = gl; ctx.fillRect(tx - Rt, ty - Rt, Rt * 2, Rt * 2); ctx.restore();
+
+      if (!narrow) {
+        // --- boot gauge: fills as loading steps really complete
+        dial(sx, sy, Rs, 0, 0, back);
+        const ba0 = Math.PI * 0.8, bspan = Math.PI * 1.4;
+        IG.boot = (IG.boot || 0) + ((intro.steps / 3) - (IG.boot || 0)) * 0.12;
+        ctx.lineWidth = 4; ctx.strokeStyle = "#1d2226"; ctx.beginPath(); ctx.arc(sx, sy, Rs * 0.8, ba0, ba0 + bspan); ctx.stroke();
+        ctx.strokeStyle = "#4fd8e8"; ctx.shadowColor = "#4fd8e8"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(sx, sy, Rs * 0.8, ba0, ba0 + bspan * IG.boot); ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 1;
+        ["UI", "ENGINE", "DATA"].forEach((lab, i) => {
+          const a = ba0 + bspan * ((i + 1) / 3);
+          ctx.fillStyle = intro.steps > i ? "#4fd8e8" : "#3a434c"; ctx.font = `${Math.max(8, Rs * 0.13)}px ${MONO}`;
+          ctx.fillText(lab, sx + Math.cos(a) * Rs * 0.52, sy + Math.sin(a) * Rs * 0.52);
+        });
+        ctx.fillStyle = "#e9edf0"; ctx.font = `500 ${Math.max(13, Rs * 0.28)}px ${MONO}`;
+        ctx.fillText(`${intro.steps}/3`, sx, sy - Rs * 0.05);
+        ctx.fillStyle = "#6b747e"; ctx.font = `${Math.max(8, Rs * 0.13)}px ${MONO}`; ctx.fillText("SYSTEM", sx, sy + Rs * 0.25);
+        // --- centre LCD strip
+        const lw = R * 1.15, lh = R * 0.34, lx = sx - lw / 2, ly = cy - R * 0.72;
+        ctx.fillStyle = "#0b0f10"; ctx.strokeStyle = "#262b30";
+        ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 6); ctx.fill(); ctx.stroke();
+        const msg = t < 0.95 ? "KEY ON" : t < 1.65 ? "SYSTEM CHECK" : t < 1.98 ? "CRANKING" : t < 2.5 ? "ENGINE RUNNING" : "AUTOVISION · READY";
+        ctx.fillStyle = msg.includes("READY") ? "#6fdc8c" : "#4fd8e8"; ctx.font = `500 ${Math.max(10, lh * 0.32)}px ${MONO}`;
+        ctx.fillText(msg, lx + lw / 2, ly + lh / 2);
+      }
+      // odometer with real figures
+      const od = clamp((t - 2.2) / 0.9);
+      const oy = cy + Rt * 1.08 + R * 0.12;
+      if (od > 0) {
+        const items = [["CLASSES", 50, 2], ["TRAINING PHOTOS", 7337, 4], ["TEST PHOTOS", 919, 3]];
+        const step = narrow ? W / 3.3 : R * 0.95;
+        const ox = cx;
+        items.forEach(([lab, v, dg], i) => {
+          const x = ox + (i - 1) * step;
+          ctx.globalAlpha = back * clamp(od * 3 - i * 0.4);
+          roller(x, oy, v * ease(od), dg, Math.max(14, R * 0.13), "#ffb84d");
+          ctx.fillStyle = "#6b747e"; ctx.font = `${Math.max(8, R * 0.06)}px ${MONO}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(lab, x, oy + Math.max(14, R * 0.13) * 0.95);
+        });
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  /* ---- concept 5: Headlights. Sequential LED running lights sweep on, the main beams
+     ignite with an anamorphic flare and dust in the light, then dim to the wordmark. */
+  const dust = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), s: 0.4 + Math.random() * 1.4, v: 0.2 + Math.random() * 0.6 }));
+  function headlights(t, W, H, cx, cy, R) {
+    ctx.fillStyle = "#030405"; ctx.fillRect(0, 0, W, H);
+    const off = Math.min(R * 1.45, W * 0.3), lw = Math.min(R * 1.05, W * 0.22), lh = lw * 0.36;
+    const beam = clamp((t - 1.0) / 0.25) * (1 - 0.55 * clamp((t - 1.9) / 0.6));
+    // road sheen
+    const rg = ctx.createLinearGradient(0, cy + lh, 0, H);
+    rg.addColorStop(0, `rgba(220,240,255,${0.05 * beam})`); rg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rg; ctx.fillRect(0, cy + lh, W, H);
+    for (const side of [-1, 1]) {
+      const x = cx + side * off, y = cy;
+      // housing
+      ctx.save(); ctx.translate(x, y); ctx.scale(side, 1);
+      ctx.fillStyle = "#0b0d10"; ctx.strokeStyle = "#262b30"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(-lw / 2, -lh / 2); ctx.lineTo(lw / 2, -lh / 2 + lh * 0.18); ctx.quadraticCurveTo(lw / 2 + 6, lh / 2, lw / 2 - lh * 0.4, lh / 2); ctx.lineTo(-lw / 2 + lh * 0.2, lh / 2); ctx.quadraticCurveTo(-lw / 2 - 4, 0, -lw / 2, -lh / 2); ctx.fill(); ctx.stroke();
+      // projector lenses
+      for (const [px, pr] of [[-lw * 0.18, lh * 0.28], [lw * 0.12, lh * 0.24]]) {
+        ctx.beginPath(); ctx.arc(px, lh * 0.05, pr, 0, 7); ctx.fillStyle = "#11151a"; ctx.fill(); ctx.strokeStyle = "#353b42"; ctx.stroke();
+        if (beam > 0) { const gg = ctx.createRadialGradient(px, lh * 0.05, 0, px, lh * 0.05, pr); gg.addColorStop(0, `rgba(255,255,255,${beam})`); gg.addColorStop(1, `rgba(180,230,255,${beam * 0.3})`); ctx.fillStyle = gg; ctx.fill(); }
+      }
+      // sequential DRL strip along the top edge
+      const segs = 14;
+      for (let k = 0; k < segs; k++) {
+        const lit = clamp((t - 0.3 - (k / segs) * 0.5) / 0.08);
+        const sx = -lw / 2 + 6 + (k / segs) * (lw - 16), sy = -lh / 2 + 6 + (k / segs) * lh * 0.16;
+        ctx.fillStyle = lit > 0 ? `rgba(220,245,255,${0.25 + 0.75 * lit})` : "#1a1f23";
+        if (lit > 0) { ctx.shadowColor = "#bfefff"; ctx.shadowBlur = 12 * lit; }
+        ctx.fillRect(sx, sy, (lw - 16) / segs - 2, 3); ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+      // beam glow
+      if (beam > 0) {
+        ctx.globalCompositeOperation = "lighter";
+        const gr = ctx.createRadialGradient(x, y, 0, x, y, R * 2.6);
+        gr.addColorStop(0, `rgba(235,248,255,${0.55 * beam})`); gr.addColorStop(0.25, `rgba(160,220,255,${0.18 * beam})`); gr.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, R * 2.6, 0, 7); ctx.fill();
+        ctx.globalCompositeOperation = "source-over";
+      }
+    }
+    // anamorphic flare across both lamps
+    if (beam > 0) {
+      ctx.globalCompositeOperation = "lighter";
+      const fl = ctx.createLinearGradient(0, 0, W, 0);
+      fl.addColorStop(0, "rgba(79,216,232,0)"); fl.addColorStop(0.5, `rgba(150,235,255,${0.5 * beam})`); fl.addColorStop(1, "rgba(79,216,232,0)");
+      ctx.fillStyle = fl; ctx.fillRect(0, cy - 1.5, W, 3);
+      ctx.fillStyle = `rgba(79,216,232,${0.08 * beam})`; ctx.fillRect(0, cy - 12, W, 24);
+      // dust drifting through the light
+      for (const d of dust) {
+        const x = ((d.x + t * 0.02 * d.v) % 1) * W, y = cy - R * 1.2 + d.y * R * 2.6;
+        const near = Math.max(0, 1 - Math.min(Math.abs(x - (cx - off)), Math.abs(x - (cx + off))) / (R * 1.6));
+        ctx.fillStyle = `rgba(220,240,255,${0.5 * beam * near})`; ctx.beginPath(); ctx.arc(x, y, d.s, 0, 7); ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+    // badge between the lamps
+    const bd = clamp((t - 1.6) / 0.5);
+    if (bd > 0) {
+      ctx.globalAlpha = bd; ctx.strokeStyle = "#9aa3ad"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.2, 0, 7); ctx.stroke();
+      ctx.strokeStyle = "#4fd8e8"; ctx.beginPath(); ctx.arc(cx, cy, R * 0.08, 0, 7); ctx.stroke();
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R * 0.2, cy + Math.sin(a) * R * 0.2); ctx.lineTo(cx + Math.cos(a) * R * 0.29, cy + Math.sin(a) * R * 0.29); ctx.strokeStyle = "#6b747e"; ctx.stroke(); }
+      ctx.globalAlpha = 1; ctx.lineWidth = 1;
+    }
+  }
+
+  /* ---- concept 6: Contact sheet. Rows of the actual held-out test photos the page ships
+     with stream past like a film contact sheet, each captioned with its true label, then
+     slow down while one frame is picked out with focus brackets. */
+  const CS = { imgs: [], started: false };
+  function csLoad() {
+    if (CS.started) return; CS.started = true;
+    for (let i = 0; i < 60; i++) { const im = new Image(); const n = (i * 37) % 100; im.src = `img/c${String(n).padStart(3, "0")}.jpg`; CS.imgs.push({ im, cls: n >> 1 }); }
+  }
+  function contact(t, W, H, cx, cy, R) {
+    csLoad();
+    ctx.fillStyle = "#08090a"; ctx.fillRect(0, 0, W, H);
+    const rows = 3, th = Math.min(R * 0.6, H * 0.12), gap = th * 0.42, tw = th;
+    const y0 = cy - (rows * (th + gap)) / 2 + gap / 2;
+    const slow = 1 - ease((t - 1.6) / 1.0);
+    const fadeIn = clamp(t / 0.4), dim = 1 - 0.65 * clamp((t - 2.2) / 0.5);
+    ctx.font = `9px ${MONO}`; ctx.textBaseline = "top"; ctx.textAlign = "left";
+    for (let r = 0; r < rows; r++) {
+      const dir = r % 2 ? 1 : -1, speed = (90 + r * 35) * dir;
+      const shift = (speed * (Math.min(t, 1.6) + (t > 1.6 ? (1 - slow) * 0.5 : 0))) % ((tw + 14) * 20);
+      const y = y0 + r * (th + gap);
+      // sprocket strip
+      ctx.globalAlpha = fadeIn * dim;
+      ctx.fillStyle = "#121518"; ctx.fillRect(0, y - 9, W, th + gap - 4);
+      ctx.fillStyle = "#060708";
+      for (let sx = ((shift % 22) + 22) % 22 - 22; sx < W; sx += 22) { ctx.fillRect(sx, y - 6, 9, 4); ctx.fillRect(sx, y + th + gap - 22, 9, 4); }
+      for (let k = -2; k < Math.ceil(W / (tw + 14)) + 2; k++) {
+        const kk = k - Math.floor(shift / (tw + 14));
+        const idx = ((kk + r * 7) % 20 + 20) % 20 + r * 20;
+        const it = CS.imgs[idx % CS.imgs.length];
+        let x = k * (tw + 14) + (((shift % (tw + 14)) + (tw + 14)) % (tw + 14));
+        ctx.fillStyle = "#fff"; ctx.fillRect(x, y, tw, th);
+        if (it && it.im.complete && it.im.naturalWidth) ctx.drawImage(it.im, x + 2, y + 2, tw - 4, th - 4);
+        ctx.fillStyle = "#6b747e";
+        const nm = it ? NAMES[it.cls].replace(/ \(.*\)/, "").toUpperCase() : "";
+        ctx.fillText(nm.length > tw / 5.6 ? nm.slice(0, Math.floor(tw / 5.6) - 1) + "…" : nm, x, y + th + 4);
+      }
+    }
+    ctx.globalAlpha = 1;
+    // pick one frame
+    const pk = clamp((t - 2.0) / 0.4);
+    if (pk > 0) {
+      const b = th * 0.62 * (1 + (1 - ease(pk)) * 0.6), L = th * 0.18;
+      ctx.strokeStyle = `rgba(79,216,232,${pk})`; ctx.lineWidth = 2;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.beginPath(); ctx.moveTo(cx + sx * b, cy + sy * (b - L)); ctx.lineTo(cx + sx * b, cy + sy * b); ctx.lineTo(cx + sx * (b - L), cy + sy * b); ctx.stroke(); }
+      ctx.lineWidth = 1;
+    }
+    ctx.fillStyle = `rgba(154,163,173,${fadeIn * dim})`; ctx.font = `10px ${MONO}`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    ctx.fillText("HELD-OUT TEST PHOTOS · NEVER SEEN IN TRAINING · TRUE LABELS", cx, y0 - 16);
+  }
+  const steps = [7, 14, 28, 56, 112, 224];
+  const low = document.createElement("canvas"), lx = low.getContext("2d");
+  const ctx = cv.getContext("2d");
+  const ease = (t) => (t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3));
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  let last = -1;
+  const frame = () => {
+    if (intro.stop || !document.getElementById("intro")) return;
+    const t = intro.quick || REDUCE ? 9 : (performance.now() - intro.t0) / 1000;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H * 0.42, R = Math.min(W, H) * 0.19;
+    // faint measurement grid
+    ctx.strokeStyle = "rgba(79,216,232,.045)"; ctx.lineWidth = 1;
+    for (let gx = cx % 48; gx < W; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (let gy = cy % 48; gy < H; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+    if (intro.variant !== "aperture") {
+      ({ blueprint, neural, ignition, headlights, contact })[intro.variant](t, W, H, cx, cy, R);
+      setTitle(intro.quick || REDUCE ? 9 : t - (({ neural: 1.2, headlights: 1.35, contact: 1.5, ignition: 1.75 })[intro.variant] || 1.0));
+      requestAnimationFrame(frame);
+      return;
+    }
+    // subject inside the lens, resolving 7 -> 224
+    const si = Math.min(steps.length - 1, Math.max(0, Math.floor((t - 0.55) / 0.26)));
+    const res = steps[si];
+    if (res !== last) { low.width = low.height = res; lx.imageSmoothingEnabled = true; lx.drawImage(art, 0, 0, res, res); last = res; }
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
+    ctx.fillStyle = "#0b0d0f"; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    ctx.imageSmoothingEnabled = res === 224;
+    const zoom = 1.08 - 0.08 * ease((t - 0.4) / 2);
+    ctx.drawImage(low, cx - R * zoom, cy - R * zoom, 2 * R * zoom, 2 * R * zoom);
+    // feature-map grid while it resolves
+    if (res < 224) {
+      ctx.strokeStyle = "rgba(79,216,232,.22)"; ctx.lineWidth = 1;
+      const cell = (2 * R * zoom) / res;
+      if (cell > 5) for (let k = 0; k <= res; k++) {
+        const o = cx - R * zoom + k * cell;
+        ctx.beginPath(); ctx.moveTo(o, cy - R); ctx.lineTo(o, cy + R); ctx.stroke();
+        const p = cy - R * zoom + k * cell;
+        ctx.beginPath(); ctx.moveTo(cx - R, p); ctx.lineTo(cx + R, p); ctx.stroke();
+      }
+    }
+    // scan beam
+    const sb = clamp((t - 1.85) / 0.7);
+    if (sb > 0 && sb < 1) {
+      const y = cy - R + sb * 2 * R;
+      const gr = ctx.createLinearGradient(0, y - 40, 0, y);
+      gr.addColorStop(0, "rgba(79,216,232,0)"); gr.addColorStop(1, "rgba(79,216,232,.28)");
+      ctx.fillStyle = gr; ctx.fillRect(cx - R, y - 40, 2 * R, 40);
+      ctx.fillStyle = "#4fd8e8"; ctx.fillRect(cx - R, y - 1, 2 * R, 2);
+    }
+    ctx.restore();
+    // iris: six blades closing a hexagonal aperture
+    const open = ease((t - 0.15) / 0.9);
+    const r = R * (0.02 + 1.02 * open), tw = (1 - open) * 1.1;
+    if (open < 1) {
+      for (let i = 0; i < 6; i++) {
+        const a0 = (i / 6) * Math.PI * 2 + tw, a1 = ((i + 1) / 6) * Math.PI * 2 + tw;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r);
+        ctx.lineTo(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r);
+        ctx.lineTo(cx + Math.cos(a1 + 0.5) * R * 1.6, cy + Math.sin(a1 + 0.5) * R * 1.6);
+        ctx.lineTo(cx + Math.cos(a0 + 0.5) * R * 1.6, cy + Math.sin(a0 + 0.5) * R * 1.6);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 ? "#15191c" : "#121518"; ctx.fill();
+        ctx.strokeStyle = "rgba(79,216,232,.55)"; ctx.lineWidth = 1; ctx.stroke();
+      }
+    }
+    // lens barrel: rings, rotating scale, focus ticks
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.moveTo(cx + R, cy); ctx.arc(cx, cy, R, 0, Math.PI * 2, true); ctx.clip("evenodd");
+    ctx.fillStyle = "#060708"; ctx.beginPath(); ctx.arc(cx, cy, R * 1.6, 0, 7); ctx.fill();
+    ctx.restore();
+    const ringIn = ease(t / 0.7);
+    ctx.strokeStyle = "#9aa3ad"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + ringIn * Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "#262b30"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, 0, 7); ctx.stroke();
+    const spin = t * 0.25;
+    ctx.fillStyle = "#6b747e"; ctx.font = `${Math.max(9, R * 0.065)}px ${getComputedStyle(document.body).getPropertyValue("--mono") || "monospace"}`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let k = 0; k < 72; k++) {
+      const a = (k / 72) * Math.PI * 2 + spin, long = k % 6 === 0;
+      const r0 = R * 1.17, r1 = R * (long ? 1.25 : 1.21);
+      ctx.globalAlpha = ringIn;
+      ctx.strokeStyle = long ? "#9aa3ad" : "#353b42";
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // resolution readout along the barrel
+    const lab = res === 224 ? "224 × 224 · FULL RESOLUTION" : `${res} × ${res}`;
+    ctx.fillStyle = "#4fd8e8"; ctx.globalAlpha = clamp((t - 0.5) / 0.3);
+    ctx.fillText(lab, cx, cy - R * 1.36);
+    ctx.globalAlpha = 1;
+    // focus brackets snap in (the M340i read-out feel)
+    const lk = clamp((t - 2.35) / 0.35), sp = 1 + (1 - ease(lk)) * 0.5;
+    if (lk > 0) {
+      const b = R * 0.92 * sp, L = R * 0.22;
+      ctx.strokeStyle = "#4fd8e8"; ctx.lineWidth = 2; ctx.globalAlpha = lk;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        ctx.beginPath(); ctx.moveTo(cx + sx * b, cy + sy * (b - L)); ctx.lineTo(cx + sx * b, cy + sy * b); ctx.lineTo(cx + sx * (b - L), cy + sy * b); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 7); ctx.fillStyle = "#4fd8e8"; ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    setTitle(intro.quick || REDUCE ? 9 : t - 0.5);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})();
+document.getElementById("introPick").innerHTML = Object.entries(INTROS).map(([k, v]) => `<button class="btn" type="button" data-k="${k}" style="min-height:32px;padding:0 10px;font-size:12px;${k === intro.variant ? "border-color:var(--sig);color:var(--ink)" : ""}">${v}${k === intro.variant ? " ✓" : ""}</button>`).join("") + '<button class="btn" type="button" data-k="" style="min-height:32px;padding:0 10px;font-size:12px">Replay</button>';
+document.querySelectorAll("#introPick button").forEach((b) => (b.onclick = () => {
+  if (b.dataset.k) store.set("introVariant3", b.dataset.k);
+  try { sessionStorage.removeItem("av.introSeen"); } catch {}
+  location.reload();
+}));
+if (intro.variant === "blueprint") document.getElementById("itl").innerHTML = "DWG AV-01 <b>·</b> REV 1.2<br>SHEET <b>1 / 1</b> · SCALE <b>NTS</b>";
+document.getElementById("intro").classList.add("v-" + intro.variant);
+if (intro.variant === "ignition") document.getElementById("itl").innerHTML = "AV-01 <b>·</b> ENGINE START<br>REDLINE <b>6,500</b> · IDLE <b>800</b>";
+if (intro.variant === "headlights") document.getElementById("itl").innerHTML = "AV-01 <b>·</b> LIGHTING<br>DRL <b>ON</b> · BEAM <b>HIGH</b>";
+if (intro.variant === "contact") document.getElementById("itl").innerHTML = "AV-01 <b>·</b> CONTACT SHEET<br>HELD-OUT TEST PHOTOS <b>· TRUE LABELS</b>";
+if (intro.variant === "neural") document.getElementById("itl").innerHTML = "AV-01 <b>·</b> CLASS INDEX<br>OUTPUT <b>50 UNITS</b>";
+bootLine("ib1", "ready");
+bootLine("ib2", typeof ort !== "undefined" ? "loaded" : "unavailable");
+
+/* ---------- boot ---------- */
+async function boot() {
+  try {
+    D = await fetch("data.json").then((r) => { if (!r.ok) throw new Error("data.json " + r.status); return r.json(); });
+    bootLine("ib3", `${D.classes.length} classes · ${D.browser_models.length} models`);
+  } catch (e) {
+    bootLine("ib3", "failed");
+    endIntro(true);
+    $("#outEmpty").outerHTML = `<div class="err">Could not load the model catalogue: ${esc(e.message)}</div>`;
+    return;
+  }
+  if (!D.models[state.model] || !D.models[state.model].in_browser) state.model = "efficientnet_b0";
+  const best = D.models.efficientnet_b0.metrics;
+  $("#facts").innerHTML = `<div><b>50</b><span>part classes</span></div><div><b>${pct(best.test_accuracy)}</b><span>test accuracy, EfficientNetB0</span></div><div><b>${D.dataset.split_totals.test}</b><span>held-out test photos</span></div>`;
+  $("#samples").innerHTML = D.samples.map((s) => `<button type="button" data-f="${s.file}" title="${esc(s.label)}" aria-label="Use sample: ${esc(s.label)}"><img src="${s.file}" alt="" loading="lazy"></button>`).join("");
+  document.querySelectorAll(".samples button").forEach((b) => (b.onclick = () => setImage(b.dataset.f, b.dataset.f.split("/").pop())));
+  renderChips();
+  renderLiveChips();
+  renderBench();
+  renderModels();
+  renderPerClass();
+  renderConsensus();
+  renderParts();
+  renderScore();
+  route();
+  endIntro();
+}
+window.claude?.hot?.snapshot?.(() => ({ hash: location.hash }));
+boot();
+}
+</script>
+</body>
+</html>
