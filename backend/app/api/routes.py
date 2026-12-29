@@ -22,6 +22,7 @@ from app.database.models import Analysis
 from app.database.session import SessionLocal, get_db
 from app.schemas.api import (BatchResponse, CompareResponse, HistoryDetail, HistoryItem, HistoryPage, ModelSummary,
                              PredictionResponse)
+from app.services.router import MODES as ROUTER_MODES, POLICY_FOR, calibration
 from app.services.analysis import analyse, knowledge, validate
 from app.services.gradcam import gradcam
 from app.services.inference import classify
@@ -50,6 +51,26 @@ def _entry(reg: ModelRegistry, model_id: str | None):
         if not reg.entries:
             raise HTTPException(503, "No trained model artifacts are installed. Run the training pipeline in /ml.")
         raise HTTPException(404, f"Model '{model_id}' is not available. Available: {sorted(reg.entries)}")
+
+
+def _check_mode(mode: str) -> None:
+    if mode not in ROUTER_MODES:
+        raise HTTPException(422, f"Unknown mode '{mode}'. Use one of: {', '.join(ROUTER_MODES)}.")
+
+
+@router.get("/api/router", tags=["models"])
+def router_info(reg: RegistryDep):
+    """Calibration and Smart Model Router policies, as measured by ml/evaluation/calibrate.py."""
+    cal = calibration(reg.artifacts_dir)
+    if cal is None:
+        return {"available": False, "modes": list(ROUTER_MODES), "detail": "Run python -m ml.evaluation.calibrate to create calibration.json."}
+    models = {k: {f: v[f] for f in ("temperature", "test_ece", "test_nll", "reject_threshold", "reject_threshold_target",
+                                    "selective_test", "latency_ms", "test_accuracy_recomputed", "test_accuracy_stored",
+                                    "matches_stored", "reliability_test_after")}
+              for k, v in cal["models"].items()}
+    return {"available": True, "modes": list(ROUTER_MODES), "mode_policies": {k: list(v) for k, v in POLICY_FOR.items()},
+            "method": cal["method"], "val_images": cal["val_images"], "test_images": cal["test_images"],
+            "models": models, "policies": cal["router_policies"], "latency_note": cal["latency_note"]}
 
 
 async def _read_upload(file: UploadFile, settings: Settings) -> bytes:
@@ -129,23 +150,25 @@ def metrics(reg: RegistryDep, model_id: str | None = None):
 @router.post("/api/predict", response_model=PredictionResponse, tags=["inference"])
 async def predict(settings: SettingsDep, reg: RegistryDep, db: DbDep, file: UploadFile = File(...),
                   model_id: str | None = Form(None), explain: bool = Form(True), save: bool = Form(True),
-                  save_images: bool = Form(False)):
+                  save_images: bool = Form(False), mode: str = Form("manual")):
     entry = _entry(reg, model_id)
+    _check_mode(mode)
     data = await _read_upload(file, settings)
     try:
         img, vms = validate(settings, data, file.content_type)
     except ImageValidationError as exc:
         raise HTTPException(422, str(exc))
     return await _timed(run_in_threadpool(analyse, settings, entry, img, vms, filename=_safe_name(file.filename), explain=explain,
-                                          save=save, save_images=save_images, db=db), settings)
+                                          save=save, save_images=save_images, db=db, reg=reg, mode=mode), settings)
 
 
 @router.post("/api/predict/stream", tags=["inference"])
 async def predict_stream(settings: SettingsDep, reg: RegistryDep, file: UploadFile = File(...),
                          model_id: str | None = Form(None), explain: bool = Form(True), save: bool = Form(True),
-                         save_images: bool = Form(False)):
+                         save_images: bool = Form(False), mode: str = Form("manual")):
     """Same as /api/predict, streamed as NDJSON events as each real stage finishes."""
     entry = _entry(reg, model_id)
+    _check_mode(mode)
     data = await _read_upload(file, settings)
     filename = _safe_name(file.filename)
     mime = file.content_type
@@ -163,7 +186,7 @@ async def predict_stream(settings: SettingsDep, reg: RegistryDep, file: UploadFi
             emit("validated", {"validate_ms": round(vms, 2), "width": img.width, "height": img.height})
             emit("preprocessing", {"image_size": entry.preprocessing["image_size"], "mode": entry.preprocessing["mode"]})
             result = analyse(settings, entry, img, vms, filename=filename, explain=explain, save=save,
-                             save_images=save_images, db=db, on_stage=emit)
+                             save_images=save_images, db=db, on_stage=emit, reg=reg, mode=mode)
             emit("done", {"result": PredictionResponse(**result).model_dump(mode="json")})
         except ImageValidationError as exc:
             emit("error", {"status": 422, "detail": str(exc)})
@@ -245,8 +268,10 @@ async def compare(settings: SettingsDep, reg: RegistryDep, file: UploadFile = Fi
 
 @router.post("/api/batch", response_model=BatchResponse, tags=["inference"])
 async def batch(settings: SettingsDep, reg: RegistryDep, files: list[UploadFile] = File(...),
-                model_id: str | None = Form(None), explain: bool = Form(False), save: bool = Form(True)):
+                model_id: str | None = Form(None), explain: bool = Form(False), save: bool = Form(True),
+                mode: str = Form("manual")):
     entry = _entry(reg, model_id)
+    _check_mode(mode)
     if len(files) > settings.max_batch_files:
         raise HTTPException(413, f"At most {settings.max_batch_files} images per batch.")
     batch_id = str(uuid.uuid4())
@@ -263,7 +288,7 @@ async def batch(settings: SettingsDep, reg: RegistryDep, files: list[UploadFile]
                     db = SessionLocal()
                     try:
                         return analyse(settings, entry, img, vms, filename=name, explain=explain, save=save,
-                                       save_images=False, db=db, source="batch", batch_id=batch_id)
+                                       save_images=False, db=db, source="batch", batch_id=batch_id, reg=reg, mode=mode)
                     finally:
                         db.close()
 

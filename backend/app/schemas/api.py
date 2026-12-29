@@ -50,6 +50,9 @@ class PredictionResponse(BaseModel):
     gradcam: GradCamPayload | None = None
     gradcam_url: str | None = None
     thumbnail_url: str | None = None
+    reliability: dict | None = Field(None, description="calibrated reliability band: high, review or unreliable")
+    raw_softmax: float | None = Field(None, description="uncalibrated softmax score of the top class")
+    routing: dict | None = Field(None, description="Smart Model Router decision trail")
 
 
 class BatchItem(BaseModel):

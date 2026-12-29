@@ -1,0 +1,477 @@
+{
+  "method": "temperature scaling fitted on validation NLL; thresholds chosen on validation; all reported numbers on test",
+  "val_images": 919,
+  "test_images": 919,
+  "ensemble_members": [
+    "mobilenet_v3",
+    "efficientnet_b0",
+    "resnet50"
+  ],
+  "models": {
+    "custom_cnn": {
+      "test_accuracy_recomputed": 0.7748,
+      "test_accuracy_stored": 0.7748,
+      "matches_stored": true,
+      "val_accuracy": 0.7639,
+      "temperature": 1.0147,
+      "test_nll": {
+        "before": 0.7821,
+        "after": 0.7822
+      },
+      "test_ece": {
+        "before": 0.027,
+        "after": 0.0295
+      },
+      "reliability_test_after": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 1,
+          "confidence": 0.0985,
+          "accuracy": 0.0
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 18,
+          "confidence": 0.165,
+          "accuracy": 0.2222
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 45,
+          "confidence": 0.2614,
+          "accuracy": 0.2667
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 52,
+          "confidence": 0.3475,
+          "accuracy": 0.4038
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 83,
+          "confidence": 0.4497,
+          "accuracy": 0.4096
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 73,
+          "confidence": 0.5551,
+          "accuracy": 0.5753
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 63,
+          "confidence": 0.6481,
+          "accuracy": 0.7143
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 61,
+          "confidence": 0.7531,
+          "accuracy": 0.7869
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 78,
+          "confidence": 0.85,
+          "accuracy": 0.8846
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 445,
+          "confidence": 0.9786,
+          "accuracy": 0.982
+        }
+      ],
+      "reject_threshold": 0.9508,
+      "reject_threshold_target": 0.99,
+      "selective_test": {
+        "coverage": 0.3972,
+        "accuracy_accepted": 0.989,
+        "accuracy_rejected": 0.6336,
+        "rejected": 554
+      },
+      "latency_ms": 7.38
+    },
+    "mobilenet_v3": {
+      "test_accuracy_recomputed": 0.9369,
+      "test_accuracy_stored": 0.9369,
+      "matches_stored": true,
+      "val_accuracy": 0.9358,
+      "temperature": 1.4386,
+      "test_nll": {
+        "before": 0.2408,
+        "after": 0.2078
+      },
+      "test_ece": {
+        "before": 0.0321,
+        "after": 0.0128
+      },
+      "reliability_test_after": [
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 1,
+          "confidence": 0.204,
+          "accuracy": 1.0
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 7,
+          "confidence": 0.3534,
+          "accuracy": 0.2857
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 16,
+          "confidence": 0.4614,
+          "accuracy": 0.25
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 17,
+          "confidence": 0.5464,
+          "accuracy": 0.5294
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 22,
+          "confidence": 0.6455,
+          "accuracy": 0.5
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 28,
+          "confidence": 0.7488,
+          "accuracy": 0.75
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 38,
+          "confidence": 0.8552,
+          "accuracy": 0.8421
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 790,
+          "confidence": 0.9902,
+          "accuracy": 0.9886
+        }
+      ],
+      "reject_threshold": 0.9249,
+      "reject_threshold_target": 0.99,
+      "selective_test": {
+        "coverage": 0.8335,
+        "accuracy_accepted": 0.9922,
+        "accuracy_rejected": 0.6601,
+        "rejected": 153
+      },
+      "latency_ms": 26.31
+    },
+    "efficientnet_b0": {
+      "test_accuracy_recomputed": 0.9576,
+      "test_accuracy_stored": 0.9576,
+      "matches_stored": true,
+      "val_accuracy": 0.951,
+      "temperature": 1.3623,
+      "test_nll": {
+        "before": 0.1803,
+        "after": 0.1667
+      },
+      "test_ece": {
+        "before": 0.0196,
+        "after": 0.0121
+      },
+      "reliability_test_after": [
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 9,
+          "confidence": 0.3621,
+          "accuracy": 0.3333
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 11,
+          "confidence": 0.4491,
+          "accuracy": 0.6364
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 16,
+          "confidence": 0.5507,
+          "accuracy": 0.625
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 17,
+          "confidence": 0.6518,
+          "accuracy": 0.7647
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 30,
+          "confidence": 0.7555,
+          "accuracy": 0.8
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 43,
+          "confidence": 0.855,
+          "accuracy": 0.907
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 793,
+          "confidence": 0.9907,
+          "accuracy": 0.9887
+        }
+      ],
+      "reject_threshold": 0.9024,
+      "reject_threshold_target": 0.99,
+      "selective_test": {
+        "coverage": 0.8607,
+        "accuracy_accepted": 0.9886,
+        "accuracy_rejected": 0.7656,
+        "rejected": 128
+      },
+      "latency_ms": 33.67
+    },
+    "resnet50": {
+      "test_accuracy_recomputed": 0.9282,
+      "test_accuracy_stored": 0.9282,
+      "matches_stored": true,
+      "val_accuracy": 0.9227,
+      "temperature": 1.2191,
+      "test_nll": {
+        "before": 0.2919,
+        "after": 0.2815
+      },
+      "test_ece": {
+        "before": 0.0347,
+        "after": 0.0333
+      },
+      "reliability_test_after": [
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 8,
+          "confidence": 0.2555,
+          "accuracy": 0.5
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 15,
+          "confidence": 0.3534,
+          "accuracy": 0.4667
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 20,
+          "confidence": 0.4507,
+          "accuracy": 0.5
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 30,
+          "confidence": 0.5421,
+          "accuracy": 0.6667
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 27,
+          "confidence": 0.6443,
+          "accuracy": 0.6667
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 48,
+          "confidence": 0.7603,
+          "accuracy": 0.9167
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 45,
+          "confidence": 0.8556,
+          "accuracy": 0.9333
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 726,
+          "confidence": 0.9886,
+          "accuracy": 0.9752
+        }
+      ],
+      "reject_threshold": 0.9491,
+      "reject_threshold_target": 0.99,
+      "selective_test": {
+        "coverage": 0.7291,
+        "accuracy_accepted": 0.9881,
+        "accuracy_rejected": 0.7671,
+        "rejected": 249
+      },
+      "latency_ms": 68.76
+    },
+    "ensemble": {
+      "test_accuracy_recomputed": 0.9608,
+      "test_accuracy_stored": 0.9608,
+      "matches_stored": true,
+      "val_accuracy": 0.9641,
+      "temperature": 0.8944,
+      "test_nll": {
+        "before": 0.1664,
+        "after": 0.1662
+      },
+      "test_ece": {
+        "before": 0.025,
+        "after": 0.0184
+      },
+      "reliability_test_after": [
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 4,
+          "confidence": 0.3427,
+          "accuracy": 0.5
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 14,
+          "confidence": 0.4552,
+          "accuracy": 0.4286
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 25,
+          "confidence": 0.5499,
+          "accuracy": 0.6
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 23,
+          "confidence": 0.6671,
+          "accuracy": 0.8261
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 29,
+          "confidence": 0.7545,
+          "accuracy": 0.8621
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 40,
+          "confidence": 0.8565,
+          "accuracy": 0.95
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 784,
+          "confidence": 0.9926,
+          "accuracy": 0.9923
+        }
+      ],
+      "reject_threshold": 0.6868,
+      "reject_threshold_target": 0.99,
+      "selective_test": {
+        "coverage": 0.938,
+        "accuracy_accepted": 0.9849,
+        "accuracy_rejected": 0.5965,
+        "rejected": 57
+      },
+      "latency_ms": 128.74
+    }
+  },
+  "router_policies": [
+    {
+      "first": "mobilenet_v3",
+      "escalate_to": "ensemble",
+      "threshold": 0.65,
+      "val_accuracy": 0.9597,
+      "test_accuracy": 0.9554,
+      "test_escalation_rate": 0.0588,
+      "expected_latency_ms": 33.87,
+      "baseline_first": {
+        "test_accuracy": 0.9369,
+        "latency_ms": 26.31
+      },
+      "baseline_second": {
+        "test_accuracy": 0.9608,
+        "latency_ms": 128.74
+      }
+    },
+    {
+      "first": "efficientnet_b0",
+      "escalate_to": "ensemble",
+      "threshold": 0.67,
+      "val_accuracy": 0.9597,
+      "test_accuracy": 0.9619,
+      "test_escalation_rate": 0.0533,
+      "expected_latency_ms": 40.53,
+      "baseline_first": {
+        "test_accuracy": 0.9576,
+        "latency_ms": 33.67
+      },
+      "baseline_second": {
+        "test_accuracy": 0.9608,
+        "latency_ms": 128.74
+      }
+    },
+    {
+      "first": "mobilenet_v3",
+      "escalate_to": "efficientnet_b0",
+      "threshold": 0.51,
+      "val_accuracy": 0.9478,
+      "test_accuracy": 0.9467,
+      "test_escalation_rate": 0.0294,
+      "expected_latency_ms": 27.3,
+      "baseline_first": {
+        "test_accuracy": 0.9369,
+        "latency_ms": 26.31
+      },
+      "baseline_second": {
+        "test_accuracy": 0.9576,
+        "latency_ms": 33.67
+      }
+    }
+  ],
+  "latency_note": "median single-image CPU latency from metrics.json (4 vCPU); ensemble = sum of members",
+  "created_at": "2026-12-29T07:36:44.381888+00:00"
+}

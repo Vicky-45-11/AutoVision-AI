@@ -7,6 +7,7 @@ import { Panel, Stat } from "@/components/ui/panel";
 import { Button } from "@/components/ui/button";
 import { ModelSelect } from "@/components/studio/ModelSelect";
 import { api } from "@/lib/api";
+import { recordFromPrediction, saveLocal } from "@/lib/localHistory";
 import { ACCEPT, checkFile, downloadText } from "@/lib/image";
 import { cn, ms, pct } from "@/lib/utils";
 import { useApi } from "@/hooks/useApi";
@@ -57,6 +58,7 @@ export function BatchAnalysis() {
         setRows((r) => r.map((x) => (keys.has(x.key) ? { ...x, status: "running", error: undefined } : x)));
         try {
           const res = await api.batch(chunk.map((c) => ({ blob: c.file, name: c.name })), modelId, abort.current.signal);
+          for (const it of res.items) if (it.ok && it.result) void saveLocal(recordFromPrediction(it.result, "batch")).catch(() => {});
           setRows((r) =>
             r.map((x) => {
               const idx = chunk.findIndex((c) => c.key === x.key);

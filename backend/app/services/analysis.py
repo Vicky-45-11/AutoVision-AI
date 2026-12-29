@@ -15,9 +15,10 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.database.models import Analysis
 from app.services.gradcam import gradcam
-from app.services.inference import classify, top_k, uncertainty
+from app.services.inference import top_k
 from app.services.model_registry import ModelEntry
 from app.services.preprocessing import DecodedImage, decode_upload, encode_jpeg, encode_png
+from app.services.router import calibration, reliability, route
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
@@ -46,17 +47,25 @@ def validate(settings: Settings, data: bytes, mime: str | None) -> tuple[Decoded
 def analyse(settings: Settings, entry: ModelEntry, img: DecodedImage, validate_ms: float, *,
             filename: str | None, explain: bool, save: bool, save_images: bool, db: Session | None,
             source: str = "studio", batch_id: str | None = None,
-            on_stage: Callable[[str, dict], None] | None = None) -> dict:
+            on_stage: Callable[[str, dict], None] | None = None, reg=None, mode: str = "manual") -> dict:
     stage = on_stage or (lambda *_: None)
     t0 = time.perf_counter()
     stage("inference", {})
-    pred = classify(entry, img.rgb)
-    dist = top_k(entry, pred.probs, len(entry.classes))  # full distribution, sorted
+    if reg is None:  # callers without a registry keep the single-model path
+        from types import SimpleNamespace
+        reg = SimpleNamespace(artifacts_dir=settings.artifacts_dir, entries={entry.id: entry}, get=lambda _m: entry)
+        mode = "manual"
+    routed = route(reg, mode, img.rgb, manual_entry=entry)
+    entry, pred, probs = routed.entry, routed.pred, routed.probs
+    cal = calibration(settings.artifacts_dir)
+    dist = top_k(entry, probs, len(entry.classes))  # full distribution, sorted (calibrated when available)
     for t in dist:
         t["label"] = display_label(t["class_id"], t["label"])
     tops = dist[:5]
     best = tops[0]
-    low, warning = uncertainty(pred.probs, settings.min_confidence, settings.min_margin)
+    rel = reliability(cal, entry.id, probs, min_conf=settings.min_confidence, min_margin=settings.min_margin)
+    low, warning = rel.band != "high", rel.message
+    raw_top = round(float(pred.probs[best["index"]]), 6)
     stage("inference_done", {"inference_ms": round(pred.inference_ms, 2)})
 
     cam = None
@@ -98,6 +107,9 @@ def analyse(settings: Settings, entry: ModelEntry, img: DecodedImage, validate_m
         "confidence": best["probability"],
         "low_confidence": low,
         "warning": warning,
+        "reliability": rel.as_dict(),
+        "raw_softmax": raw_top,
+        "routing": routed.as_dict(),
         "top_predictions": tops,
         "distribution": dist,
         "model_id": entry.id,

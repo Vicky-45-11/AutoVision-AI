@@ -11,6 +11,10 @@ import { downloadText } from "@/lib/image";
 import { cn, ms, pct } from "@/lib/utils";
 import { useApi } from "@/hooks/useApi";
 import type { HistoryDetail } from "@/types/api";
+import { clearLocal, deleteLocal, getLocal, queryLocal } from "@/lib/localHistory";
+
+type Where = "browser" | "server";
+const imgSrc = (u: string | null) => (u?.startsWith("data:") ? u : fileUrl(u));
 
 const PAGE = 25;
 
@@ -22,6 +26,7 @@ export function HistoryView() {
   const [sort, setSort] = useState("date_desc");
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
+  const [where, setWhere] = useState<Where>("browser");
   const models = useApi(() => api.models());
   const comps = useApi(() => api.components());
 
@@ -31,12 +36,15 @@ export function HistoryView() {
   }, [q]);
 
   const list = useApi(
-    () => api.history({ q: debounced, model_id: model === "all" ? undefined : model, component: component === "all" ? undefined : component, sort, limit: PAGE, offset: page * PAGE }),
-    [debounced, model, component, sort, page],
+    () => {
+      const params = { q: debounced, model_id: model === "all" ? undefined : model, component: component === "all" ? undefined : component, sort, limit: PAGE, offset: page * PAGE };
+      return where === "browser" ? queryLocal(params) : api.history(params);
+    },
+    [debounced, model, component, sort, page, where],
   );
 
   async function remove(id: string) {
-    await api.deleteHistory(id);
+    await (where === "browser" ? deleteLocal(id) : api.deleteHistory(id));
     if (open === id) setOpen(null);
     list.reload();
   }
@@ -46,9 +54,26 @@ export function HistoryView() {
     <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-8 sm:px-6">
       <PageTitle kicker="Records" lead="Analysis" accent="History">
         <p className="mt-2 text-sm text-steel-400">
-          Saved analyses from the studio and batch runs. Thumbnails and Grad-CAM images exist only when “Keep image thumbnails” was switched on. This local build has no user accounts, so all records on this server are shown.
+          Saved analyses from the studio and batch runs. <b className="text-steel-200">This browser</b> keeps your records on your own device and never uploads them; a small thumbnail is kept only when “Keep image thumbnails” was on.{" "}
+          <b className="text-steel-200">Server</b> shows what the backend stored; on the hosted site its disk is temporary, so that list is usually empty.
         </p>
       </PageTitle>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <div role="tablist" aria-label="Where records are kept" className="inline-flex border border-ink-700">
+          {(["browser", "server"] as Where[]).map((w) => (
+            <button key={w} role="tab" aria-selected={where === w} data-testid={`history-${w}`} onClick={() => (setWhere(w), setPage(0), setOpen(null))}
+              className={cn("px-3 py-1.5 text-xs", where === w ? "bg-gold/[0.08] text-paper" : "text-steel-400 hover:text-steel-200")}>
+              {w === "browser" ? "This browser" : "Server"}
+            </button>
+          ))}
+        </div>
+        {where === "browser" && total > 0 && (
+          <Button size="sm" variant="ghost" onClick={async () => { if (window.confirm("Delete every record kept in this browser?")) { await clearLocal(); setOpen(null); list.reload(); } }}>
+            <Trash2 /> Clear this browser&apos;s history
+          </Button>
+        )}
+      </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search component or filename" className="h-9 min-w-60 flex-1 border border-ink-600 bg-ink-900 px-3 text-sm placeholder:text-steel-500" aria-label="Search history" />
@@ -81,7 +106,7 @@ export function HistoryView() {
                     <td className="px-3 py-2">
                       {a.thumbnail_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={fileUrl(a.thumbnail_url)!} alt="" className="h-10 w-10 border border-ink-700 object-cover" />
+                        <img src={imgSrc(a.thumbnail_url)!} alt="" className="h-10 w-10 border border-ink-700 object-cover" />
                       ) : (
                         <span className="flex h-10 w-10 items-center justify-center border border-ink-800 text-steel-600" title="Image not stored">
                           <ImageOff className="h-4 w-4" />
@@ -128,7 +153,7 @@ export function HistoryView() {
         </Panel>
       )}
 
-      {open && <DetailDrawer id={open} onClose={() => setOpen(null)} onDelete={remove} />}
+      {open && <DetailDrawer id={open} where={where} onClose={() => setOpen(null)} onDelete={remove} />}
     </div>
   );
 }
@@ -168,8 +193,8 @@ function report(d: HistoryDetail) {
   ].join("\n");
 }
 
-function DetailDrawer({ id, onClose, onDelete }: { id: string; onClose: () => void; onDelete: (id: string) => void }) {
-  const d = useApi(() => api.historyDetail(id), [id]);
+function DetailDrawer({ id, where, onClose, onDelete }: { id: string; where: Where; onClose: () => void; onDelete: (id: string) => void }) {
+  const d = useApi(() => (where === "browser" ? getLocal(id) : api.historyDetail(id)), [id, where]);
   useEffect(() => {
     const on = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", on);
@@ -191,7 +216,7 @@ function DetailDrawer({ id, onClose, onDelete }: { id: string; onClose: () => vo
               <div className="grid grid-cols-2 gap-2">
                 {d.data.thumbnail_url && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={fileUrl(d.data.thumbnail_url)!} alt="Stored thumbnail" className="aspect-square w-full border border-ink-700 object-contain" />
+                  <img src={imgSrc(d.data.thumbnail_url)!} alt="Stored thumbnail" className="aspect-square w-full border border-ink-700 object-contain" />
                 )}
                 {d.data.gradcam_url && (
                   // eslint-disable-next-line @next/next/no-img-element

@@ -46,6 +46,9 @@ export type Prediction = {
   gradcam: GradCam | null;
   gradcam_url: string | null;
   thumbnail_url: string | null;
+  reliability?: Reliability | null;
+  raw_softmax?: number | null;
+  routing?: Routing | null;
 };
 
 export type ModelMetrics = {
@@ -250,3 +253,31 @@ export interface Passport {
 export interface TeachPrototypes { model: string; layer: string; split: string; dim: number; classes: { class_id: string; label: string }[]; prototypes_b64: string }
 export interface TeachEmbedding { dim: number; embedding_b64: string; ms: number }
 export interface TeachCheck { indexed_images: number; false_matches: number; rate: number; by_class: { class_id: string; label: string; count: number }[] }
+
+export type RouterMode = "auto" | "fast" | "balanced" | "accurate" | "research" | "manual";
+export type Reliability = { band: "high" | "review" | "unreliable"; calibrated: boolean; high_threshold: number | null; message: string | null };
+export type RouteStep = { model_id: string; model_name: string; class_id: string; confidence: number; inference_ms: number; action: "final" | "escalated" | "compared" };
+export type Routing = {
+  mode: RouterMode;
+  final_model: string;
+  reason: string;
+  steps: RouteStep[];
+  agreement: { votes: Record<string, number>; agree: number; models: number } | null;
+  policy: { threshold: number; test_accuracy: number; test_escalation_rate: number; expected_latency_ms: number } | null;
+};
+export type RouterPolicy = {
+  first: string; escalate_to: string; threshold: number; val_accuracy: number; test_accuracy: number;
+  test_escalation_rate: number; expected_latency_ms: number;
+  baseline_first: { test_accuracy: number; latency_ms: number }; baseline_second: { test_accuracy: number; latency_ms: number };
+};
+export type RouterModelCal = {
+  temperature: number; test_ece: { before: number; after: number }; test_nll: { before: number; after: number };
+  reject_threshold: number; reject_threshold_target: number; latency_ms: number;
+  selective_test: { coverage: number; accuracy_accepted: number | null; accuracy_rejected: number | null; rejected: number };
+  test_accuracy_recomputed: number; test_accuracy_stored: number | null; matches_stored: boolean;
+  reliability_test_after: { lo: number; hi: number; count: number; confidence: number; accuracy: number }[];
+};
+export type RouterInfo =
+  | { available: false; modes: RouterMode[]; detail: string }
+  | { available: true; modes: RouterMode[]; mode_policies: Record<string, [string, string]>; method: string; val_images: number; test_images: number;
+      models: Record<string, RouterModelCal>; policies: RouterPolicy[]; latency_note: string };
