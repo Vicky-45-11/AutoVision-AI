@@ -8,6 +8,8 @@ Done:
 - Frontend: Studio "Model routing" picker with the measured policy for each mode, routing trail and reliability notice on every result.
 - Tests: 7 new backend tests (`backend/tests/test_router.py`), updated ensemble test, new Playwright test for routing.
 
-Next: persistent guest history in the browser (fixes the empty live History page), then router modes in Batch and calibration charts on the Models page.
+- Browser history: `frontend/lib/localHistory.ts` (IndexedDB, capped at 500 records, thumbnails only when the user opts in). Studio and Batch save there; History has "This browser" and "Server" tabs, with delete and clear-all. New Playwright test `local-history.spec.ts`.
+
+Next: Dashboard from browser history, router modes in Batch, calibration charts on the Models page.
 
 How to resume: read AUDIT.md and IMPLEMENTATION_PLAN.md. Regenerate calibration with `python -m ml.evaluation.calibrate` after retraining any model.

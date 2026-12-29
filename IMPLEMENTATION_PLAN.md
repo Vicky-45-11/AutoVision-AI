@@ -8,7 +8,8 @@ The 2.0 specification is a roadmap. Work goes in priority order, one complete an
 - [x] Preprocessing and class mapping verified
 - [x] Reported accuracy re-measured
 - [x] Upload security reviewed
-- [ ] Persistent history on the live site: browser-side guest history (IndexedDB) first; hosted database later, with approval
+- [x] Persistent history on the live site: browser-side guest history (IndexedDB)
+- [ ] Dashboard from browser history; hosted database later, with approval
 - [x] Regression tests for every change
 
 ## P1: core product

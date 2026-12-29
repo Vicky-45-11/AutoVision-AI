@@ -32,6 +32,7 @@ import { CompareTable } from "./CompareTable";
 import { ScanHud } from "./ScanHud";
 import { renderResultCard } from "@/lib/resultCard";
 import { play, startSpool, stopSpool } from "@/lib/sfx";
+import { recordFromPrediction, saveLocal, thumbnailFrom } from "@/lib/localHistory";
 
 type Source = { url: string; name: string };
 
@@ -231,6 +232,7 @@ export function Studio() {
       };
       const res = await api.predictStream(blob, src.name, { modelId, explain, save, saveImages, mode }, onEvent);
       setResult(res);
+      if (save) void keepInBrowser(res, blob, saveImages);
       if (res.gradcam)
         setCam({ classId: res.gradcam.class_id, label: res.gradcam.label, heatmap: res.gradcam.heatmap_png, overlay: res.gradcam.overlay_png, summary: res.gradcam.summary, layer: res.gradcam.layer, ms: res.timings.gradcam_ms });
       set("results", { status: "done", detail: `total ${ms(res.timings.total_ms)}` });
@@ -595,4 +597,19 @@ function Toggle({ label, hint, checked, onChange, disabled }: { label: string; h
       <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} aria-label={label} />
     </label>
   );
+}
+
+/* Save the record in this browser too: the hosted backend's disk is temporary, so its history does not persist. */
+async function keepInBrowser(res: Prediction, blob: Blob, withThumb: boolean) {
+  let thumb: string | null = null;
+  if (withThumb) {
+    const url = URL.createObjectURL(blob);
+    thumb = await thumbnailFrom(url);
+    URL.revokeObjectURL(url);
+  }
+  try {
+    await saveLocal(recordFromPrediction(res, "studio", thumb));
+  } catch {
+    /* browser storage unavailable (private mode, quota): the result is still shown */
+  }
 }

@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 - Calibrated confidence: per-model temperature scaling fitted on the validation split (`ml/evaluation/calibrate.py`), with reliability bands (high, review, unreliable) chosen on validation.
 - Smart Model Router: Auto/Balanced, Fast, Max accuracy, Research and Manual modes (`mode` field on the predict and batch endpoints, `GET /api/router`), shown in the Studio with a routing trail.
+- Browser-kept analysis history (IndexedDB): the History page now works on the hosted site, under "This browser".
 - AUDIT.md, IMPLEMENTATION_PLAN.md and PROGRESS.md.
 
 ### Changed

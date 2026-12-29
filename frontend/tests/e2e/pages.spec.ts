@@ -22,8 +22,9 @@ test("batch analysis processes files and reports a failure per file", async ({ p
   expect((await dl).suggestedFilename()).toMatch(/\.csv$/);
 });
 
-test("history lists saved analyses and opens the detail drawer", async ({ page }) => {
+test("history lists server-saved analyses and opens the detail drawer", async ({ page }) => {
   await page.goto("/history");
+  await page.getByTestId("history-server").click();
   await expect(page.getByText(/record/)).toBeVisible();
   await page.locator("tbody tr").first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
