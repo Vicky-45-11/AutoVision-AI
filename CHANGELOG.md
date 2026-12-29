@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.0.0-alpha.1] - 2026-12-29
+### Added
+- Calibrated confidence: per-model temperature scaling fitted on the validation split (`ml/evaluation/calibrate.py`), with reliability bands (high, review, unreliable) chosen on validation.
+- Smart Model Router: Auto/Balanced, Fast, Max accuracy, Research and Manual modes (`mode` field on the predict and batch endpoints, `GET /api/router`), shown in the Studio with a routing trail.
+- AUDIT.md, IMPLEMENTATION_PLAN.md and PROGRESS.md.
+
+### Changed
+- The Studio's confidence is now the calibrated value; the raw softmax score is still returned as `raw_softmax`.
+
 ## [1.2.0] - 2026-12-25
 ### Added (in-browser edition)
 - Live camera mode: continuous on-device classification with live class activation map, smoothing and throughput stats.

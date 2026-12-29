@@ -13,11 +13,13 @@ import { SAMPLES } from "@/lib/samples";
 import { cn, ms, pct } from "@/lib/utils";
 import { useApi } from "@/hooks/useApi";
 import { useClientValue } from "@/hooks/useClientValue";
-import type { CompareResponse, Prediction, SimilarResult, StreamEvent } from "@/types/api";
+import type { CompareResponse, Prediction, RouterMode, SimilarResult, StreamEvent } from "@/types/api";
 import { handOff, takeHandOff } from "@/lib/handoff";
 import { WebcamDialog } from "./WebcamDialog";
 import { SimilarImages } from "./SimilarImages";
 import { ModelCards } from "./ModelCards";
+import { RouterPicker } from "./RouterPicker";
+import { RoutingTrail } from "./RoutingTrail";
 import { IdleBay } from "./IdleBay";
 import { ConfidenceRing } from "./ConfidenceRing";
 import { CarLocator } from "./CarLocator";
@@ -36,6 +38,8 @@ type Source = { url: string; name: string };
 export function Studio() {
   const models = useApi(() => api.models());
   const comps = useApi(() => api.components());
+  const routerInfo = useApi(() => api.router());
+  const [chosenMode, setMode] = useState<RouterMode | "">("");
   const [chosenModel, setModelId] = useState("");
   const [explain, setExplain] = useState(true);
   const [save, setSave] = useState(true);
@@ -74,6 +78,8 @@ export function Studio() {
   const urlModel = useClientValue(() => new URLSearchParams(window.location.search).get("model") ?? "", "");
   const linkedModel = models.data?.find((m) => m.id === urlModel && m.available)?.id;
   const modelId = chosenModel || linkedModel || defaultModel?.id || "";
+  const mode: RouterMode = chosenMode || (linkedModel ? "manual" : "auto");
+  const modelNames = useMemo(() => Object.fromEntries((models.data ?? []).map((m) => [m.id, m.display_name])), [models.data]);
 
   // sound design (only when the user has turned sound on): turbo spool while scanning, chime on a result
   useEffect(() => {
@@ -223,7 +229,7 @@ export function Studio() {
             break;
         }
       };
-      const res = await api.predictStream(blob, src.name, { modelId, explain, save, saveImages }, onEvent);
+      const res = await api.predictStream(blob, src.name, { modelId, explain, save, saveImages, mode }, onEvent);
       setResult(res);
       if (res.gradcam)
         setCam({ classId: res.gradcam.class_id, label: res.gradcam.label, heatmap: res.gradcam.heatmap_png, overlay: res.gradcam.overlay_png, summary: res.gradcam.summary, layer: res.gradcam.layer, ms: res.timings.gradcam_ms });
@@ -419,8 +425,9 @@ export function Studio() {
           <Panel label="Analysis settings">
             <div className="grid gap-4 p-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
-                <p className="label">Model</p>
-                {models.data && <ModelCards models={models.data} value={modelId} onChange={setModelId} />}
+                <p className="label">Model routing</p>
+                <RouterPicker info={routerInfo.data ?? undefined} value={mode} onChange={setMode} names={modelNames} />
+                {mode === "manual" && models.data && <ModelCards models={models.data} value={modelId} onChange={setModelId} />}
               </div>
               <div className="grid gap-2 sm:col-span-2 sm:grid-cols-3">
                 <Toggle label="Grad-CAM explanation" hint="Heat map of where it looked" checked={explain} onChange={setExplain} />
@@ -454,14 +461,19 @@ export function Studio() {
             <>
               <Panel label="Classification" right={<span className="font-mono text-[11px] text-steel-500">{result.analysis_id ? `ID ${result.analysis_id.slice(0, 8)}` : "not saved"}</span>}>
                 <div className="space-y-5 p-4">
-                  {result.low_confidence && (
-                    <div className="av-hazard flex items-start gap-2 border border-amber/40 p-3 pt-5 text-sm text-amber" role="alert">
+                  {result.low_confidence && result.reliability?.band !== "review" && (
+                    <div className="av-hazard flex items-start gap-2 border border-amber/40 p-3 pt-5 text-sm text-amber" role="alert" data-testid="unreliable">
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                       <div>
-                        <p className="font-medium">Uncertain prediction</p>
+                        <p className="font-medium">Not reliably identified</p>
                         <p className="mt-0.5 text-amber/80">{result.warning} Treat the label below as a guess.</p>
                       </div>
                     </div>
+                  )}
+                  {result.reliability?.band === "review" && (
+                    <p className="flex items-start gap-2 border border-amber/30 bg-amber/[0.04] p-3 text-sm text-amber/90" role="status" data-testid="review-band">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {result.warning}
+                    </p>
                   )}
                   <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
@@ -492,6 +504,12 @@ export function Studio() {
                     <Stat label="Image" value={`${result.image_width}×${result.image_height}`} hint="pixels, as uploaded" />
                     <Stat label="Analysed" value={<span className="font-sans text-sm">{new Date(result.created_at).toLocaleTimeString()}</span>} hint={new Date(result.created_at).toLocaleDateString()} />
                   </div>
+                  {result.reliability?.calibrated && (
+                    <p className="text-[11px] leading-relaxed text-steel-500">
+                      Confidence is calibrated (temperature scaling fitted on the validation split){result.raw_softmax != null && <>; raw softmax score {pct(result.raw_softmax, 1)}</>}. It is the model&apos;s estimate, not a guarantee.
+                    </p>
+                  )}
+                  {result.routing && <RoutingTrail routing={result.routing} labelOf={(id) => comps.data?.components.find((c) => c.id === id)?.name ?? id} />}
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" variant="primary" onClick={() => (setShowroom(true), play("chime"))} data-testid="open-showroom">
                       <Sparkles /> Showroom

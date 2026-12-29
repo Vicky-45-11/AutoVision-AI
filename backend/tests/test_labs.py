@@ -117,7 +117,11 @@ def test_ensemble_is_listed_and_averages_members(client, registry, has_models):
     from PIL import Image
     rgb = np.asarray(Image.open(path).convert("RGB"))
     mean = np.mean([classify(m, rgb).probs for m in ens.members], axis=0)
-    assert abs(float(mean.max()) - j["confidence"]) < 1e-4
+    assert abs(float(mean.max()) - j["raw_softmax"]) < 1e-4
+    # the displayed confidence is the same distribution after the validation-fitted temperature
+    from app.services.router import calibrate, calibration, temperature
+    cal = calibrate(mean, temperature(calibration(registry.artifacts_dir), "ensemble"))
+    assert abs(float(cal.max()) - j["confidence"]) < 1e-4
 
 
 def test_challenge_round_survives_another_instance(client, has_models):

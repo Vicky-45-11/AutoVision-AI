@@ -30,3 +30,6 @@ frontend/playwright-report/
 # ONNX exports and the in-browser build (regenerate with ml/training/export_onnx.py and web-demo/build.py)
 ml/artifacts/onnx/
 web-demo/dist/
+
+# calibration cache (regenerate with python -m ml.evaluation.calibrate)
+ml/artifacts/calibration/

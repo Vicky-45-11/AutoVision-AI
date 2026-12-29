@@ -1,7 +1,7 @@
 import type {
   Analytics, BatchResponse, CompareResponse, ComponentsResponse, HistoryDetail, HistoryItem, MetricsResponse,
   ModelSummary, Prediction, StreamEvent, RobustnessResult, RobustnessBenchmark, SimilarResult, ChallengeRound,
-  ChallengeAnswer, Passport, TeachPrototypes, TeachEmbedding, TeachCheck,
+  ChallengeAnswer, Passport, TeachPrototypes, TeachEmbedding, TeachCheck, RouterInfo, RouterMode,
 } from "@/types/api";
 
 const RAW_API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -42,7 +42,7 @@ export const api = {
   historyDetail: (id: string) => fetch(`${API_URL}/api/history/${id}`, { cache: "no-store" }).then(handle<HistoryDetail>),
   deleteHistory: (id: string) => fetch(`${API_URL}/api/history/${id}`, { method: "DELETE" }).then(handle<void>),
 
-  predict: (file: Blob, filename: string, opts: { modelId?: string; explain?: boolean; save?: boolean; saveImages?: boolean } = {}) =>
+  predict: (file: Blob, filename: string, opts: { modelId?: string; explain?: boolean; save?: boolean; saveImages?: boolean; mode?: RouterMode } = {}) =>
     fetch(`${API_URL}/api/predict`, { method: "POST", body: form(file, filename, opts) }).then(handle<Prediction>),
 
   compare: (file: Blob, filename: string, modelIds?: string[]) => {
@@ -86,6 +86,7 @@ export const api = {
     return fetch(`${API_URL}/api/similar`, { method: "POST", body: fd }).then(handle<SimilarResult>);
   },
 
+  router: () => fetch(`${API_URL}/api/router`).then(handle<RouterInfo>),
   passport: (classId: string, modelId?: string) =>
     fetch(`${API_URL}/api/passport/${encodeURIComponent(classId)}${modelId ? `?model_id=${encodeURIComponent(modelId)}` : ""}`).then(handle<Passport>),
   teachPrototypes: () => fetch(`${API_URL}/api/teach/prototypes`).then(handle<TeachPrototypes>),
@@ -109,7 +110,7 @@ export const api = {
   async predictStream(
     file: Blob,
     filename: string,
-    opts: { modelId?: string; explain?: boolean; save?: boolean; saveImages?: boolean },
+    opts: { modelId?: string; explain?: boolean; save?: boolean; saveImages?: boolean; mode?: RouterMode },
     onEvent: (e: StreamEvent) => void,
   ): Promise<Prediction> {
     const res = await fetch(`${API_URL}/api/predict/stream`, { method: "POST", body: form(file, filename, opts) });
@@ -138,10 +139,11 @@ export const api = {
   },
 };
 
-function form(file: Blob, filename: string, opts: { modelId?: string; explain?: boolean; save?: boolean; saveImages?: boolean }) {
+function form(file: Blob, filename: string, opts: { modelId?: string; explain?: boolean; save?: boolean; saveImages?: boolean; mode?: RouterMode }) {
   const fd = new FormData();
   fd.append("file", file, filename);
   if (opts.modelId) fd.append("model_id", opts.modelId);
+  if (opts.mode) fd.append("mode", opts.mode);
   fd.append("explain", String(opts.explain ?? true));
   fd.append("save", String(opts.save ?? true));
   fd.append("save_images", String(opts.saveImages ?? false));
