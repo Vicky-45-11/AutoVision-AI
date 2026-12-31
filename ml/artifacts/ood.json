@@ -1,0 +1,207 @@
+{
+  "generated_at": "2026-12-31T16:54:31+00:00",
+  "model": "efficientnet_b0",
+  "temperature": 1.3623,
+  "tpr_target": 0.95,
+  "knn_k": 5,
+  "features": [
+    "msp",
+    "neg_entropy",
+    "energy",
+    "max_logit",
+    "knn"
+  ],
+  "gate": {
+    "score": "combined",
+    "threshold": 1.446244,
+    "tpr_target": 0.95,
+    "standardise_mean": [
+      0.746862,
+      -0.909445,
+      8.16394,
+      7.837097,
+      0.60165
+    ],
+    "standardise_std": [
+      0.319409,
+      1.160496,
+      6.243156,
+      6.553678,
+      0.214292
+    ],
+    "weights": [
+      -0.020363,
+      1.980744,
+      0.368947,
+      0.239522,
+      5.188887
+    ],
+    "bias": 1.832705
+  },
+  "scores": {
+    "msp": {
+      "clutter_accepted": 0.8418,
+      "clutter_correct_but_rejected": 0.0706,
+      "auroc_test": 0.9768,
+      "auroc_val": 0.9757,
+      "threshold": 0.639893,
+      "id_test_coverage": 0.9532,
+      "id_test_accuracy_accepted": 0.976,
+      "ood_test_rejected": 0.8571,
+      "ood_accepted_test": 0.1429
+    },
+    "neg_entropy": {
+      "clutter_accepted": 0.8136,
+      "clutter_correct_but_rejected": 0.0932,
+      "auroc_test": 0.9837,
+      "auroc_val": 0.9845,
+      "threshold": -0.949195,
+      "id_test_coverage": 0.9499,
+      "id_test_accuracy_accepted": 0.9737,
+      "ood_test_rejected": 0.9102,
+      "ood_accepted_test": 0.0898
+    },
+    "energy": {
+      "clutter_accepted": 0.7627,
+      "clutter_correct_but_rejected": 0.1469,
+      "auroc_test": 0.9359,
+      "auroc_val": 0.9282,
+      "threshold": 2.278485,
+      "id_test_coverage": 0.9499,
+      "id_test_accuracy_accepted": 0.9702,
+      "ood_test_rejected": 0.5082,
+      "ood_accepted_test": 0.4918
+    },
+    "max_logit": {
+      "clutter_accepted": 0.774,
+      "clutter_correct_but_rejected": 0.1356,
+      "auroc_test": 0.9484,
+      "auroc_val": 0.9417,
+      "threshold": 1.846151,
+      "id_test_coverage": 0.9554,
+      "id_test_accuracy_accepted": 0.9704,
+      "ood_test_rejected": 0.5837,
+      "ood_accepted_test": 0.4163
+    },
+    "knn": {
+      "clutter_accepted": 0.887,
+      "clutter_correct_but_rejected": 0.0706,
+      "auroc_test": 0.9969,
+      "auroc_val": 0.996,
+      "threshold": 0.571578,
+      "id_test_coverage": 0.9652,
+      "id_test_accuracy_accepted": 0.9605,
+      "ood_test_rejected": 0.9673,
+      "ood_accepted_test": 0.0327
+    },
+    "combined": {
+      "clutter_accepted": 0.8249,
+      "clutter_correct_but_rejected": 0.0932,
+      "auroc_test": 0.9969,
+      "auroc_val": 0.9978,
+      "threshold": 1.446244,
+      "id_test_coverage": 0.9554,
+      "id_test_accuracy_accepted": 0.9692,
+      "ood_test_rejected": 0.9776,
+      "ood_accepted_test": 0.0224
+    }
+  },
+  "data": {
+    "id_fit": "car-parts val split (919 images)",
+    "id_report": "car-parts test split (919 images)",
+    "ood_source": "Caltech-101 (Kaggle mirror imbikramsaha/caltech-101, listed CC0); evaluation only",
+    "ood_excluded_classes": [
+      "BACKGROUND_Google",
+      "Motorbikes",
+      "car_side"
+    ],
+    "ood_fit": {
+      "images": 500,
+      "classes": 50
+    },
+    "ood_report": {
+      "images": 490,
+      "classes": 49,
+      "class_names": [
+        "Faces_easy",
+        "accordion",
+        "anchor",
+        "barrel",
+        "beaver",
+        "bonsai",
+        "brontosaurus",
+        "butterfly",
+        "cannon",
+        "cellphone",
+        "chandelier",
+        "cougar_face",
+        "crayfish",
+        "crocodile_head",
+        "dalmatian",
+        "dolphin",
+        "electric_guitar",
+        "emu",
+        "ewer",
+        "flamingo",
+        "garfield",
+        "gramophone",
+        "hawksbill",
+        "hedgehog",
+        "ibis",
+        "joshua_tree",
+        "ketch",
+        "laptop",
+        "lobster",
+        "mandolin",
+        "menorah",
+        "minaret",
+        "octopus",
+        "pagoda",
+        "pigeon",
+        "platypus",
+        "revolver",
+        "rooster",
+        "schooner",
+        "scorpion",
+        "snoopy",
+        "stapler",
+        "stegosaurus",
+        "strawberry",
+        "tick",
+        "umbrella",
+        "water_lilly",
+        "wild_cat",
+        "wrench"
+      ]
+    },
+    "clutter_stress": {
+      "images": 354,
+      "model_accuracy": 0.8588,
+      "how": "test photos on near-white backgrounds, cut out and pasted onto BACKGROUND_Google photos (synthetic)"
+    },
+    "per_class_cap": 10
+  },
+  "ood_test_most_common_forced_class": [
+    {
+      "class_id": "overflow_tank",
+      "count": 35
+    },
+    {
+      "class_id": "shift_knob",
+      "count": 32
+    },
+    {
+      "class_id": "radiator_hose",
+      "count": 31
+    },
+    {
+      "class_id": "taillights",
+      "count": 27
+    },
+    {
+      "class_id": "brake_pad",
+      "count": 26
+    }
+  ],
+  "limits": "Far-OOD only (everyday objects). Car parts outside the 50 classes were not available as a labelled set, so rejection of unsupported car parts is not measured."
+}
