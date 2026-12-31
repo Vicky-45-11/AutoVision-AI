@@ -30,6 +30,7 @@ from app.services.model_registry import KNOWN_MODELS, ModelRegistry
 from app.services.preprocessing import ImageValidationError, encode_png
 from app.services.analysis import data_url, display_label
 from app.services import lab
+from app.services import consensus as consensus_svc
 from app.services.perturbations import BY_ID as CORRUPTION_IDS
 
 router = APIRouter()
@@ -160,6 +161,24 @@ async def predict(settings: SettingsDep, reg: RegistryDep, db: DbDep, file: Uplo
         raise HTTPException(422, str(exc))
     return await _timed(run_in_threadpool(analyse, settings, entry, img, vms, filename=_safe_name(file.filename), explain=explain,
                                           save=save, save_images=save_images, db=db, reg=reg, mode=mode), settings)
+
+
+@router.post("/api/consensus", tags=["inference"])
+async def consensus(settings: SettingsDep, reg: RegistryDep, files: list[UploadFile] = File(...),
+                    model_id: str | None = Form(None)):
+    """Multi-View Consensus: 1 to 8 photographs of one component, classified per view and combined."""
+    if not 1 <= len(files) <= consensus_svc.MAX_VIEWS:
+        raise HTTPException(422, f"Send between 1 and {consensus_svc.MAX_VIEWS} photographs.")
+    entry = _entry(reg, model_id)
+    items = []
+    for f in files:
+        data = await _read_upload(f, settings)
+        try:
+            img, _ = validate(settings, data, f.content_type)
+            items.append((_safe_name(f.filename), img, None))
+        except ImageValidationError as exc:
+            items.append((_safe_name(f.filename), None, str(exc)))
+    return await _timed(run_in_threadpool(consensus_svc.run, settings, reg, entry, items), settings)
 
 
 @router.post("/api/predict/stream", tags=["inference"])
