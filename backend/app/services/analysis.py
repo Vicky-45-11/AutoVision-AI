@@ -18,7 +18,8 @@ from app.services.gradcam import gradcam
 from app.services.inference import top_k
 from app.services.model_registry import ModelEntry
 from app.services.preprocessing import DecodedImage, decode_upload, encode_jpeg, encode_png
-from app.services.router import calibration, reliability, route
+from app.services.router import Reliability, calibration, reliability, route
+from app.services.unknown import GATE_MODEL, UNKNOWN_MESSAGE, assess
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
@@ -64,6 +65,9 @@ def analyse(settings: Settings, entry: ModelEntry, img: DecodedImage, validate_m
     tops = dist[:5]
     best = tops[0]
     rel = reliability(cal, entry.id, probs, min_conf=settings.min_confidence, min_margin=settings.min_margin)
+    unknown = assess(settings.artifacts_dir, reg.entries.get(GATE_MODEL), img.rgb)
+    if unknown["status"] == "evaluated" and not unknown["accepted"]:
+        rel = Reliability("unreliable", rel.calibrated, rel.high_threshold, UNKNOWN_MESSAGE)
     low, warning = rel.band != "high", rel.message
     raw_top = round(float(pred.probs[best["index"]]), 6)
     stage("inference_done", {"inference_ms": round(pred.inference_ms, 2)})
@@ -110,6 +114,7 @@ def analyse(settings: Settings, entry: ModelEntry, img: DecodedImage, validate_m
         "reliability": rel.as_dict(),
         "raw_softmax": raw_top,
         "routing": routed.as_dict(),
+        "unknown": unknown,
         "top_predictions": tops,
         "distribution": dist,
         "model_id": entry.id,

@@ -37,6 +37,12 @@ training:
     contrast: 0.15
     translation: 0.08
 
+# Unknown-component gate (ml/evaluation/ood.py): the share of real car-part validation photos the
+# gate must accept. The threshold is fitted on validation data to hit this rate; change it here and
+# re-run the script, then the API uses the new threshold from ml/artifacts/ood.json.
+ood:
+  tpr_target: 0.95
+
 models:
   custom_cnn:
     display_name: Custom CNN (baseline)

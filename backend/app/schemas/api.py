@@ -53,6 +53,7 @@ class PredictionResponse(BaseModel):
     reliability: dict | None = Field(None, description="calibrated reliability band: high, review or unreliable")
     raw_softmax: float | None = Field(None, description="uncalibrated softmax score of the top class")
     routing: dict | None = Field(None, description="Smart Model Router decision trail")
+    unknown: dict | None = Field(None, description="unknown-component gate: accepted, score, threshold, or why it was unavailable")
 
 
 class BatchItem(BaseModel):
