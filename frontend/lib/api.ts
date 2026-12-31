@@ -1,7 +1,7 @@
 import type {
   Analytics, BatchResponse, CompareResponse, ComponentsResponse, HistoryDetail, HistoryItem, MetricsResponse,
   ModelSummary, Prediction, StreamEvent, RobustnessResult, RobustnessBenchmark, SimilarResult, ChallengeRound,
-  ChallengeAnswer, Passport, TeachPrototypes, TeachEmbedding, TeachCheck, RouterInfo, RouterMode,
+  ChallengeAnswer, Passport, TeachPrototypes, TeachEmbedding, TeachCheck, RouterInfo, RouterMode, ConsensusResult,
 } from "@/types/api";
 
 const RAW_API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -29,6 +29,12 @@ async function handle<T>(res: Response): Promise<T> {
 export const fileUrl = (path: string | null | undefined) => (path ? `${API_URL}${path}` : null);
 
 export const api = {
+  consensus: (files: File[], modelId?: string) => {
+    const body = new FormData();
+    files.forEach((f) => body.append("files", f, f.name));
+    if (modelId) body.append("model_id", modelId);
+    return fetch(`${API_URL}/api/consensus`, { method: "POST", body }).then(handle<ConsensusResult>);
+  },
   health: () => fetch(`${API_URL}/health`, { cache: "no-store" }).then(handle<{ status: string; models_available: string[]; default_model: string | null }>),
   models: () => fetch(`${API_URL}/api/models`, { cache: "no-store" }).then(handle<ModelSummary[]>),
   metrics: () => fetch(`${API_URL}/api/metrics`, { cache: "no-store" }).then(handle<MetricsResponse>),

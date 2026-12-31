@@ -281,3 +281,39 @@ export type RouterInfo =
   | { available: false; modes: RouterMode[]; detail: string }
   | { available: true; modes: RouterMode[]; mode_policies: Record<string, [string, string]>; method: string; val_images: number; test_images: number;
       models: Record<string, RouterModelCal>; policies: RouterPolicy[]; latency_note: string };
+
+export type ConsensusView = {
+  index: number;
+  filename: string;
+  error: string | null;
+  width?: number;
+  height?: number;
+  top_class: string | null;
+  top_probability: number | null;
+  entropy: number | null;
+  quality: { usable: boolean; weight: number; flags: string[]; sharpness?: number; mean_luma?: number; contrast?: number; reason?: string };
+};
+
+export type ConsensusResult = {
+  status: "consensus" | "conflicting" | "single_view" | "none";
+  answer_withheld: boolean;
+  model_id: string;
+  model_name: string;
+  views_received: number;
+  views_usable: number;
+  per_view: ConsensusView[];
+  combined: {
+    class_id: string;
+    label: string;
+    probability: number;
+    margin: number;
+    reliability: { band: "high" | "review" | "unreliable"; message: string | null };
+    distribution: { class_id: string; label: string; probability: number }[];
+  } | null;
+  agreement: number | null;
+  conflicting_views: { index: number; filename: string; class_id: string; probability: number }[];
+  uncertainty_spread: number | null;
+  most_informative_view: { index: number; filename: string; entropy: number } | null;
+  suggest_another_angle: boolean;
+  suggestion: string | null;
+};
