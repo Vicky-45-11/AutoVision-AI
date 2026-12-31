@@ -74,7 +74,7 @@ def test_endpoint_returns_per_view_results_and_rejects_bad_files(client):
     n = len(photos) + 1
     assert body["views_received"] == n and len(body["per_view"]) == n
     assert body["per_view"][-1]["error"] is not None
-    assert body["status"] in ("consensus", "single_view", "none")
+    assert body["status"] in ("consensus", "conflicting", "single_view", "none")  # two different classes: conflicting
     if body["combined"]:
         assert 0 < body["combined"]["probability"] <= 1
 
