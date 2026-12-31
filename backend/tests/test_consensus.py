@@ -64,14 +64,16 @@ def test_agreeing_views_need_no_extra_angle_when_confident():
 
 @pytest.mark.usefixtures("has_models")
 def test_endpoint_returns_per_view_results_and_rejects_bad_files(client):
-    photos = real_images(1, 2)
-    files = [("files", (p.name, open(p, "rb").read(), "image/jpeg")) for p, _ in photos]
+    photos = real_images(2, 1)  # two classes, one photo each: the processed split locally, the bundled samples on CI
+    assert len(photos) == 2
+    files = [("files", (p.name, p.read_bytes(), "image/jpeg")) for p, _ in photos]
     files.append(("files", ("notes.txt", b"not an image", "text/plain")))
     r = client.post("/api/consensus", files=files, data={"model_id": "efficientnet_b0"})
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["views_received"] == 3 and len(body["per_view"]) == 3
-    assert body["per_view"][2]["error"] is not None
+    n = len(photos) + 1
+    assert body["views_received"] == n and len(body["per_view"]) == n
+    assert body["per_view"][-1]["error"] is not None
     assert body["status"] in ("consensus", "single_view", "none")
     if body["combined"]:
         assert 0 < body["combined"]["probability"] <= 1
