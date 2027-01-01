@@ -26,3 +26,18 @@ describe("digital twin", () => {
     expect(rows[1].predicted_class).toBe("alternator");
   });
 });
+
+import { componentDna } from "@/lib/twin";
+
+describe("component DNA", () => {
+  it("lists only one component's saved analyses, newest first", () => {
+    const items = [
+      item({ id: "a", created_at: "2027-01-01T01:00:00Z" }),
+      item({ id: "b", created_at: "2027-01-03T01:00:00Z", predicted_class: "alternator" }),
+      item({ id: "c", created_at: "2027-01-02T01:00:00Z" }),
+    ];
+    const dna = componentDna(items, "brake_caliper");
+    expect(dna.map((d) => d.id)).toEqual(["c", "a"]);
+    expect(componentDna(items, "spark_plug")).toEqual([]);
+  });
+});

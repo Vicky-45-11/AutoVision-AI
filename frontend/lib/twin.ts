@@ -34,3 +34,14 @@ export function buildTwin(items: HistoryItem[]): TwinRow[] {
   }
   return rows.sort((a, b) => b.analyses - a.analyses || a.label.localeCompare(b.label));
 }
+
+export type DnaSample = { id: string; created_at: string; model_id: string; confidence: number; low_confidence: boolean };
+
+/** Component DNA: the saved analyses of one component, newest first, with the confidence strip
+    (one bar per analysis). Only stored records are used. */
+export function componentDna(items: HistoryItem[], predictedClass: string): DnaSample[] {
+  return items
+    .filter((it) => it.predicted_class === predictedClass)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .map((it) => ({ id: it.id, created_at: it.created_at, model_id: it.model_id, confidence: it.confidence, low_confidence: it.low_confidence }));
+}
