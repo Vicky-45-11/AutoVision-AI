@@ -22,6 +22,7 @@ const PAGES = [
   ["/batch", "Batch analysis"],
   ["/consensus", "Multi-view consensus"],
   ["/digital-twin", "Digital twin"],
+  ["/simulation", "Simulation lab"],
   ["/history", "History"],
   ["/dashboard", "Dashboard"],
 ] as const;
