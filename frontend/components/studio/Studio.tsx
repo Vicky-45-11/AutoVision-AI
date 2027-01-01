@@ -1,4 +1,5 @@
 "use client";
+import { explainNotes } from "@/lib/explain";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Cropper from "react-easy-crop";
@@ -511,6 +512,9 @@ export function Studio() {
                       Confidence is calibrated (temperature scaling fitted on the validation split){result.raw_softmax != null && <>; raw softmax score {pct(result.raw_softmax, 1)}</>}. It is the model&apos;s estimate, not a guarantee.
                     </p>
                   )}
+                  <ul className="list-disc space-y-1 pl-5 text-[11px] leading-relaxed text-steel-500" data-testid="explain-notes">
+                    {explainNotes(result).map((n) => <li key={n}>{n}</li>)}
+                  </ul>
                   {result.routing && <RoutingTrail routing={result.routing} labelOf={(id) => comps.data?.components.find((c) => c.id === id)?.name ?? id} />}
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" variant="primary" onClick={() => (setShowroom(true), play("chime"))} data-testid="open-showroom">
