@@ -13,6 +13,7 @@ import { useApi } from "@/hooks/useApi";
 import { useClientValue } from "@/hooks/useClientValue";
 import { useReveal } from "@/hooks/useReveal";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { REPO_URL } from "@/components/layout/SiteFooter";
 import type { Prediction } from "@/types/api";
 
@@ -59,7 +60,8 @@ export function Landing() {
   const best = available.length ? available.reduce((a, b) => ((a.metrics?.macro_f1 ?? 0) > (b.metrics?.macro_f1 ?? 0) ? a : b)) : null;
 
   return (
-    <div ref={scope}>
+    <div ref={scope} data-landing="">
+      <ScrollReveal root="[data-landing]" />
       {/* HERO */}
       <section className="relative overflow-hidden border-b border-ink-700">
         <div className="av-hero-light absolute inset-0" aria-hidden />
